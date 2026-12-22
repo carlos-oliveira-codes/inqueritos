@@ -83,6 +83,31 @@ Objeto dicionário onde cada chave **deve** ser idêntica ao campo `id` do objet
 | `coordinates` | `[number, number]` | Sim | Par `[x, y]` com valores entre `0` e `100` (`x`: esquerda → direita, `y`: topo → base). |
 | `countsAsLead` | `boolean` | Sim | Indica se visitar este local soma `+1` ao contador de pistas seguidas (`false` para cena inicial já conhecida ou contatos gratuitos, `true` para pistas regulares). |
 | `content` | `string` | Sim | Texto completo da pista revelada ao visitar o local. Suporta parágrafos com `\n\n` e Markdown simples (`**negrito**`, `*itálico*`). |
+| `docType` | `"depoimento" \| "laudo_pericial" \| "relatorio_campo" \| "registro_digital" \| "boletim"` | Não | Formato do documento exibido ao abrir a pista (ver [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md#5-tipos-de-documento-doctype)). Se omitido, a aplicação infere: `crime_scene` → `relatorio_campo`; demais tipos → `depoimento`. **Não altera a mecânica** (pistas, pontuação, anti-spoiler). |
+| `attachments` | `LocationAttachment[]` | Não | Anexos de evidência exibidos junto ao documento (somente após a visita). Omitido = nenhum anexo. |
+
+#### `locations[].docType` — significado
+| Valor | Documento exibido |
+| --- | --- |
+| `depoimento` | Transcrição oficial de oitiva, com protocolo, linhas numeradas e carimbo "ANEXADO AOS AUTOS". |
+| `laudo_pericial` | Laudo forense estruturado (identificação do exame, constatações numeradas, assinatura do perito). |
+| `relatorio_campo` | Relatório de campo do investigador sobre papel pautado, com marca-texto nos termos em negrito. |
+| `registro_digital` | Consulta em terminal do sistema policial (campos `CAMPO: valor`, linhas prefixadas). |
+| `boletim` | Boletim de ocorrência em formulário com campos em caixas e carimbo "REGISTRADO". |
+
+> O `content` continua sendo **texto livre** (com `\n\n` e Markdown simples) em todos os `docType`: o app apenas muda a *moldura* do documento (cabeçalho, protocolo, campos, carimbos) usando dados que já existem em `meta` e no próprio local.
+
+#### `locations[].attachments[]` (`LocationAttachment`)
+| Campo | Tipo | Obrigatório | Descrição |
+| --- | --- | --- | --- |
+| `id` | `string` | Sim | Identificador único do anexo dentro do local. |
+| `kind` | `"foto" \| "objeto" \| "documento" \| "croqui"` | Sim | Natureza da evidência (define o ícone e o rótulo da etiqueta). |
+| `label` | `string` | Sim | Título curto da evidência (ex.: `"Livro-caixa — contracapa"`). |
+| `caption` | `string` | Não | Legenda descritiva. **Sem spoilers além do que o `content` do mesmo local já revela.** |
+| `imageUrl` | `string` | Não | URL/caminho de imagem da evidência. Se omitido, a aplicação exibe uma etiqueta de evidência sem imagem. |
+
+#### Compatibilidade
+`docType` e `attachments` são **opcionais e aditivos**: todo arquivo `schemaVersion: "1.0"` anterior continua válido, sem alterações. Por isso `schemaVersion` permanece `"1.0"`.
 
 ---
 
@@ -164,6 +189,8 @@ Ao importar um arquivo `.json`, a aplicação deve validar:
 6. Todo `directory[].locationId` e todo `solution.masterPath[].locationId` deve existir em `locations`.
 7. Em `solution.questions`, perguntas com `type === "single_choice"` devem conter `options` e um `correctOptionId` válido presente em `options`.
 8. Recomenda-se que a soma dos pesos (`weight`) das perguntas com `tier === "primary"` seja igual a `meta.masterDetective.targetScore` (ex.: `100`).
+9. Se `locations[].docType` for informado, deve ser um dos cinco valores listados na Seção 2.2.
+10. Se `locations[].attachments` for informado, deve ser um array de objetos com `id` (único no local), `kind` válido e `label` não vazio; `caption` e `imageUrl`, quando presentes, devem ser strings.
 
 ---
 

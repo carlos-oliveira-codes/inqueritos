@@ -35,6 +35,15 @@
       "district": "WC",
       "type": "crime_scene",
       "coordinates": [44, 48],
+      "docType": "relatorio_campo",
+      "attachments": [
+        {
+          "id": "att-livro-caixa",
+          "kind": "foto",
+          "label": "Livro-caixa — contracapa",
+          "caption": "Duas manchas recentes de tinta azul-cobalto, espessa e oleosa, junto à contracapa."
+        }
+      ],
       "countsAsLead": false,
       "content": "Arthur Pendelton o recebe ainda agitado atrás do balcão. O cofre pesado está aberto sem qualquer arranhão.\n\n\"Fechei a oficina às 22h\", relata Arthur. \"Antes, apenas eu e meu ex-sócio, **Edward Vance (08 SW)**, sabíamos a combinação. Porém, ontem à tarde decidi trocá-la e anotei o novo segredo discretamente na contracapa do meu livro-caixa.\"\n\nAo examinar o livro-caixa sobre a bancada, você nota duas manchas recentes de **tinta azul-cobalto** perto da contracapa — uma tinta espessa e oleosa, típica de prensas gráficas. Arthur diz que nunca trabalha com tinta azul e acrescenta que seu jovem aprendiz, Thomas Reid, não compareceu ao serviço nesta manhã."
     },
@@ -45,6 +54,7 @@
       "district": "EC",
       "type": "business",
       "coordinates": [68, 44],
+      "docType": "depoimento",
       "countsAsLead": true,
       "content": "O cheiro de papel úmido e óleo domina a pequena tipografia. **Clara Blackwood**, a proprietária, reconhece imediatamente a descrição da tinta azul-cobalto.\n\n\"É uma tinta especial importada que uso exclusivamente para cartões e mapas náuticos\", explica ela. \"Ontem por volta das 18h, o rapaz que trabalha na relojoaria da 12 WC — **Thomas Reid** — veio buscar etiquetas encomendadas pelo patrão. Ele se ofereceu para ajudar a mover um rolo da prensa e sujou os dedos inteiros dessa tinta.\"\n\nClara abaixa a voz: \"Achei o rapaz muito nervoso. Antes de sair correndo, ele deixou escapar que precisava conseguir cinquenta libras antes da meia-noite para quitar uma dívida de jogo no Cais Leste.\""
     },
@@ -55,6 +65,15 @@
       "district": "SW",
       "type": "residence",
       "coordinates": [32, 66],
+      "docType": "depoimento",
+      "attachments": [
+        {
+          "id": "att-canhotos",
+          "kind": "documento",
+          "label": "Canhotos do camarote — Covent Garden",
+          "caption": "Canhotos numerados apresentados por Edward Vance como comprovante de presença."
+        }
+      ],
       "countsAsLead": true,
       "content": "Edward Vance recebe você em sua sala de estar sem demonstrar surpresa com a visita. Embora tenha rompido a sociedade com Pendelton no ano passado, ele apresenta prontamente os canhotos numerados de um camarote na ópera de Covent Garden.\n\n\"Fiquei lá das 20h até 23h30 e depois jantei na companhia do Inspetor-Chefe Morales\", afirma Edward com tranquilidade. \"Se algo sumiu do cofre de Arthur, sugiro que olhe mais de perto para o aprendiz dele. Semana passada, Thomas veio me perguntar com insistência se Arthur ainda costumava anotar senhas no livro-caixa.\""
     },
@@ -65,6 +84,15 @@
       "district": "EC",
       "type": "business",
       "coordinates": [82, 58],
+      "docType": "depoimento",
+      "attachments": [
+        {
+          "id": "att-estojo",
+          "kind": "objeto",
+          "label": "Estojo de veludo",
+          "caption": "Estojo deixado na fuga, com o selo da Relojoaria Pendelton."
+        }
+      ],
       "countsAsLead": true,
       "content": "**Samuel Briggs**, o dono da casa de penhores próxima ao Cais Leste, inicialmente nega ter visto qualquer peça de ouro. Quando você menciona o incidente policial da noite passada, ele suspira e abre uma gaveta sob o balcão.\n\n\"Por volta das 23h40, um rapaz ofegante entrou aqui tentando penhorar um cronômetro marítimo de ouro por cinquenta libras em dinheiro vivo\", confessa Briggs. \"Os dedos dele ainda estavam manchados de tinta azul e ele se identificou apenas como 'T.R.'. Quando um guarda tocou o apito na esquina, o sujeito entrou em pânico, agarrou o relógio e fugiu pela viela, deixando para trás este estojo de veludo com o selo da Relojoaria Pendelton.\""
     }

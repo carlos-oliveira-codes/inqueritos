@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "id": "demo-vitrine-documentos",
+    "schemaVersion": "1.0",
+    "title": "Vitrine de Documentos",
+    "subtitle": "Caso fictício mínimo para testar os 5 tipos de documento (docType)",
+    "caseNumber": "DEMO-DOC",
+    "date": "1889-03-02",
+    "displayDate": "2 de Março de 1889",
+    "city": "Londres",
+    "difficulty": "iniciante",
+    "estimatedMinutes": 5,
+    "language": "pt-BR",
+    "author": "Equipe Sherlock Digital",
+    "briefing": "Este pacote existe apenas para validar visualmente cada formato de documento do jogo: depoimento, laudo pericial, relatório de campo, registro digital e boletim.\n\nVisite todos os endereços e compare as molduras. O enredo é irrelevante.",
+    "startingLocationId": "01-WC",
+    "map": {
+      "imageUrl": "",
+      "coordinateSystem": "normalized-100",
+      "width": 1000,
+      "height": 700
+    },
+    "masterDetective": {
+      "name": "Sherlock Holmes",
+      "parLeads": 2,
+      "targetScore": 100,
+      "extraLeadPenalty": 5
+    }
+  },
+  "locations": {
+    "01-WC": {
+      "id": "01-WC",
+      "addressCode": "01 WC",
+      "name": "Armazém Corvo & Filhos",
+      "district": "WC",
+      "type": "crime_scene",
+      "coordinates": [30, 40],
+      "docType": "relatorio_campo",
+      "attachments": [
+        {
+          "id": "att-fechadura",
+          "kind": "foto",
+          "label": "Fechadura da porta dos fundos",
+          "caption": "Sem sinais de arrombamento."
+        },
+        {
+          "id": "att-croqui",
+          "kind": "croqui",
+          "label": "Croqui do depósito",
+          "caption": "Planta simplificada com a posição das caixas."
+        }
+      ],
+      "countsAsLead": false,
+      "content": "O depósito foi encontrado **trancado por dentro**. Três caixas de chá importado desapareceram da prateleira mais alta.\n\nNo chão, há marcas de *rodas estreitas* que terminam junto à porta dos fundos. Nenhuma janela foi forçada."
+    },
+    "14-EC": {
+      "id": "14-EC",
+      "addressCode": "14 EC",
+      "name": "Cais da Alfândega",
+      "district": "EC",
+      "type": "institution",
+      "coordinates": [60, 35],
+      "docType": "boletim",
+      "countsAsLead": true,
+      "content": "Registrada ocorrência de carga movimentada fora do horário regulamentar. O fiscal de plantão anotou **uma carroça de rodas estreitas** deixando o cais pouco antes do amanhecer.\n\nNenhuma autuação foi lavrada na ocasião."
+    },
+    "07-SW": {
+      "id": "07-SW",
+      "addressCode": "07 SW",
+      "name": "Laboratório de Análises Hartwell",
+      "district": "SW",
+      "type": "institution",
+      "coordinates": [35, 70],
+      "docType": "laudo_pericial",
+      "attachments": [
+        {
+          "id": "att-amostra",
+          "kind": "objeto",
+          "label": "Amostra de folhas de chá",
+          "caption": "Recolhida no chão do depósito e analisada em bancada."
+        }
+      ],
+      "countsAsLead": true,
+      "content": "A amostra examinada corresponde a **chá preto de procedência indiana**, compatível com a carga declarada.\n\nForam encontrados resíduos de *barro vermelho* misturados às folhas, indicando que a carga permaneceu em local de solo argiloso antes de chegar ao depósito.\n\nNão foram identificadas substâncias alheias à composição do produto."
+    },
+    "22-NW": {
+      "id": "22-NW",
+      "addressCode": "22 NW",
+      "name": "Terminal de Registros da Delegacia Central",
+      "district": "NW",
+      "type": "institution",
+      "coordinates": [72, 62],
+      "docType": "registro_digital",
+      "countsAsLead": true,
+      "content": "Consulta por **carroças registradas** com eixo estreito na região leste: 3 resultados.\n\nRegistro mais recente: proprietário *Silas Brandt*, endereço no distrito EC, última autuação há 14 meses por obstrução de via pública."
+    },
+    "31-EC": {
+      "id": "31-EC",
+      "addressCode": "31 EC",
+      "name": "Taverna do Barqueiro",
+      "district": "EC",
+      "type": "informant",
+      "coordinates": [78, 30],
+      "docType": "depoimento",
+      "countsAsLead": true,
+      "content": "O taverneiro, sem pressa, limpa um copo enquanto fala.\n\n\"Vi uma carroça parar aqui de madrugada\", diz ele. \"O condutor pediu água para o cavalo e **comentou que ia buscar mais caixas** num galpão perto do rio.\"\n\nPerguntado sobre o nome do homem, ele apenas dá de ombros: \"Não perguntei. Pagou em moedas pequenas.\""
+    }
+  },
+  "directory": [
+    {
+      "id": "dir-corvo",
+      "name": "Corvo & Filhos — Armazém de Chás",
+      "category": "business",
+      "description": "Importação e armazenagem de chás",
+      "district": "WC",
+      "addressCode": "01 WC",
+      "locationId": "01-WC",
+      "aliases": ["Armazém", "Corvo"]
+    },
+    {
+      "id": "dir-alfandega",
+      "name": "Cais da Alfândega",
+      "category": "institution",
+      "description": "Fiscalização de cargas do porto",
+      "district": "EC",
+      "addressCode": "14 EC",
+      "locationId": "14-EC",
+      "aliases": ["Alfândega", "Cais", "Fiscal"]
+    },
+    {
+      "id": "dir-hartwell",
+      "name": "Laboratório de Análises Hartwell",
+      "category": "institution",
+      "description": "Análises químicas e perícias comerciais",
+      "district": "SW",
+      "addressCode": "07 SW",
+      "locationId": "07-SW",
+      "aliases": ["Laboratório", "Perícia"]
+    },
+    {
+      "id": "dir-central",
+      "name": "Delegacia Central — Terminal de Registros",
+      "category": "institution",
+      "description": "Consulta de registros e autuações",
+      "district": "NW",
+      "addressCode": "22 NW",
+      "locationId": "22-NW",
+      "aliases": ["Delegacia", "Registros", "Terminal"]
+    },
+    {
+      "id": "dir-taverna",
+      "name": "Taverna do Barqueiro",
+      "category": "informant",
+      "description": "Taverna frequentada por barqueiros e carroceiros",
+      "district": "EC",
+      "addressCode": "31 EC",
+      "locationId": "31-EC",
+      "aliases": ["Barqueiro", "Taverneiro"]
+    }
+  ],
+  "newspaper": {
+    "publicationName": "The London Chronicle",
+    "date": "2 de Março de 1889",
+    "edition": "Edição da Manhã — Nº 3.990",
+    "articles": [
+      {
+        "id": "art-chas",
+        "section": "Cidade",
+        "headline": "Importadores reclamam de furtos em depósitos do porto",
+        "byline": "Por M. Holloway",
+        "body": "Comerciantes do porto relatam sumiços de mercadoria sem sinais de arrombamento.\n\nA polícia afirma que acompanha o caso."
+      }
+    ]
+  },
+  "solution": {
+    "summary": "Documento de teste: não há solução narrativa. A carga foi retirada por uma carroça de rodas estreitas, o que liga o armazém ao cais e ao registro de Silas Brandt.",
+    "masterPath": [
+      {
+        "locationId": "22-NW",
+        "reason": "O registro de carroças com rodas estreitas aponta diretamente para o proprietário."
+      },
+      {
+        "locationId": "31-EC",
+        "reason": "O taverneiro confirma a parada da carroça na madrugada do furto."
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-veiculo",
+        "tier": "primary",
+        "prompt": "Que tipo de veículo foi usado para levar a carga?",
+        "weight": 100,
+        "type": "single_choice",
+        "options": [
+          { "id": "a", "label": "Uma barcaça" },
+          { "id": "b", "label": "Uma carroça de rodas estreitas" },
+          { "id": "c", "label": "Um trem de carga" }
+        ],
+        "correctOptionId": "b",
+        "expectedAnswer": "Uma carroça de rodas estreitas.",
+        "explanation": "As marcas no depósito, o fiscal do cais e a taverna apontam para a mesma carroça."
+      }
+    ]
+  }
+}
