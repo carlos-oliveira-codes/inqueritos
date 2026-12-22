@@ -1,69 +1,94 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
-import demoCaseRaw from '../casos-demo/mini-caso.json';
 import type { CasePackage } from './types/case';
+import type { CaseCatalog, CaseProgress, CatalogCase } from './types/catalog';
 import type { CaseSession, NavTab, ReportStage } from './types/session';
-import { validateCasePackage } from './services/caseValidator';
+import { ContentLoadError, loadCase, loadCatalog } from './services/contentLoader';
+import { computeScore } from './services/scoring';
 import {
+  cleanupLegacyStorage,
   countLeadsUsed,
-  loadStoredImportedCase,
   localSessionRepository,
-  saveImportedCase,
-  setActiveSourceDemo,
+  readCaseProgress,
 } from './services/sessionRepository';
 import { AppShell } from './components/AppShell';
 import { ConfirmVisitModal } from './components/ConfirmVisitModal';
 import { LocationReaderModal } from './components/LocationReaderModal';
-import { ImportCaseModal } from './components/ImportCaseModal';
 import { ConfirmResetModal } from './components/ConfirmResetModal';
+import { OperationsScreen } from './pages/OperationsScreen';
 import { BriefingView } from './pages/BriefingView';
 import { MapView } from './pages/MapView';
 import { DirectoryView } from './pages/DirectoryView';
 import { NewspaperView } from './pages/NewspaperView';
 import { ReportView } from './pages/ReportView';
 
-const DEMO_CASE: CasePackage = (() => {
-  const result = validateCasePackage(demoCaseRaw);
-  if (!result.valid || !result.caseData) {
-    throw new Error(`Caso demo inválido: ${result.errors.join('; ')}`);
+function buildProgressMap(catalog: CaseCatalog | null): Record<string, CaseProgress> {
+  const map: Record<string, CaseProgress> = {};
+  if (!catalog) return map;
+  for (const office of catalog.offices) {
+    for (const c of office.cases) {
+      map[c.id] = readCaseProgress(c.id);
+    }
   }
-  return result.caseData;
-})();
+  return map;
+}
 
 export const App: React.FC = () => {
-  // Load stored imported case if user previously imported one; otherwise default to demo case
-  const [caseState, setCaseState] = useState<{
-    source: 'demo' | 'imported';
-    caseData: CasePackage;
-  }>(() => {
-    const stored = loadStoredImportedCase();
-    if (stored) {
-      const check = validateCasePackage(stored.caseData);
-      if (check.valid && check.caseData) {
-        return { source: 'imported', caseData: check.caseData };
-      }
-    }
-    return { source: 'demo', caseData: DEMO_CASE };
-  });
+  const [catalog, setCatalog] = useState<CaseCatalog | null>(null);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState<{
+    message: string;
+    details: string[];
+  } | null>(null);
 
-  const { caseData, source: caseSource } = caseState;
+  const [progressRevision, setProgressRevision] = useState(0);
+  const [loadingCaseId, setLoadingCaseId] = useState<string | null>(null);
+  const [caseLoadError, setCaseLoadError] = useState<{
+    caseId: string;
+    message: string;
+    details: string[];
+  } | null>(null);
 
-  const [session, setSession] = useState<CaseSession>(() =>
-    localSessionRepository.loadSession(caseData.meta.id)
-  );
+  // Active investigation state (null = Operations Screen / US Map)
+  const [activeCase, setActiveCase] = useState<CasePackage | null>(null);
+  const [session, setSession] = useState<CaseSession | null>(null);
   const [activeTab, setActiveTab] = useState<NavTab>('briefing');
-  const [highlightedLocationId, setHighlightedLocationId] = useState<string | null>(
-    caseData.meta.startingLocationId ?? null
-  );
+  const [highlightedLocationId, setHighlightedLocationId] = useState<string | null>(null);
   const [pendingVisitId, setPendingVisitId] = useState<string | null>(null);
   const [readingLocationId, setReadingLocationId] = useState<string | null>(null);
-  const [importOpen, setImportOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Persist session changes to localStorage
+  const fetchCatalog = useCallback(async () => {
+    setCatalogLoading(true);
+    setCatalogError(null);
+    try {
+      const loaded = await loadCatalog();
+      setCatalog(loaded);
+    } catch (err) {
+      if (err instanceof ContentLoadError) {
+        setCatalogError({ message: err.message, details: err.details });
+      } else {
+        setCatalogError({
+          message: 'Erro inesperado ao carregar o catálogo de operações.',
+          details: [err instanceof Error ? err.message : String(err)],
+        });
+      }
+    } finally {
+      setCatalogLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    localSessionRepository.saveSession(session);
+    cleanupLegacyStorage();
+    void fetchCatalog();
+  }, [fetchCatalog]);
+
+  // Persist active case session automatically
+  useEffect(() => {
+    if (session) {
+      localSessionRepository.saveSession(session);
+    }
   }, [session]);
 
   // Auto-dismiss toast notifications
@@ -73,61 +98,93 @@ export const App: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [toastMessage]);
 
-  const leadsUsed = useMemo(
-    () => countLeadsUsed(caseData, session.visitedLocationIds),
-    [caseData, session.visitedLocationIds]
+  const progressByCaseId = useMemo(
+    () => buildProgressMap(catalog),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [catalog, progressRevision]
   );
 
-  const switchCase = (nextCase: CasePackage, nextSource: 'demo' | 'imported') => {
-    setCaseState({ source: nextSource, caseData: nextCase });
-    setSession(localSessionRepository.loadSession(nextCase.meta.id));
-    setHighlightedLocationId(nextCase.meta.startingLocationId ?? null);
+  const handleOpenCase = async (entry: CatalogCase) => {
+    setLoadingCaseId(entry.id);
+    setCaseLoadError(null);
+    try {
+      const loadedCase = await loadCase(entry);
+      const loadedSession = localSessionRepository.loadSession(loadedCase.meta.id);
+      setActiveCase(loadedCase);
+      setSession(loadedSession);
+      setHighlightedLocationId(loadedCase.meta.startingLocationId ?? null);
+      setPendingVisitId(null);
+      setReadingLocationId(null);
+      setResetOpen(false);
+      setActiveTab('briefing');
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    } catch (err) {
+      if (err instanceof ContentLoadError) {
+        setCaseLoadError({
+          caseId: entry.id,
+          message: err.message,
+          details: err.details,
+        });
+      } else {
+        setCaseLoadError({
+          caseId: entry.id,
+          message: 'Não foi possível abrir o inquérito.',
+          details: [err instanceof Error ? err.message : String(err)],
+        });
+      }
+    } finally {
+      setLoadingCaseId(null);
+    }
+  };
+
+  const handleExitToOperations = () => {
+    if (session) {
+      localSessionRepository.saveSession(session);
+    }
+    setActiveCase(null);
+    setSession(null);
     setPendingVisitId(null);
     setReadingLocationId(null);
-    setActiveTab('briefing');
+    setResetOpen(false);
+    setToastMessage(null);
+    setProgressRevision((n) => n + 1);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
-  const handleImportSuccess = (importedCase: CasePackage) => {
-    saveImportedCase(importedCase);
-    switchCase(importedCase, 'imported');
-    setImportOpen(false);
-    setToastMessage(`Caso "${importedCase.meta.title}" importado com sucesso.`);
-  };
+  // Level 1: Operations Screen (US Map)
+  if (!activeCase || !session) {
+    return (
+      <OperationsScreen
+        catalog={catalog}
+        catalogLoading={catalogLoading}
+        catalogError={catalogError}
+        progressByCaseId={progressByCaseId}
+        loadingCaseId={loadingCaseId}
+        caseLoadError={caseLoadError}
+        onRetryCatalog={() => void fetchCatalog()}
+        onOpenCase={(entry) => void handleOpenCase(entry)}
+      />
+    );
+  }
 
-  const handleRestoreDemo = () => {
-    setActiveSourceDemo();
-    switchCase(DEMO_CASE, 'demo');
-    setToastMessage(`Caso demo "${DEMO_CASE.meta.title}" carregado.`);
-  };
+  // Level 2: Active Case Investigation
+  const leadsUsed = countLeadsUsed(activeCase, session.visitedLocationIds);
 
   const handleConfirmReset = () => {
-    const fresh = localSessionRepository.resetSession(caseData.meta.id);
+    const fresh = localSessionRepository.resetSession(activeCase.meta.id);
     setSession(fresh);
     setPendingVisitId(null);
     setReadingLocationId(null);
-    setHighlightedLocationId(caseData.meta.startingLocationId ?? null);
+    setHighlightedLocationId(activeCase.meta.startingLocationId ?? null);
     setResetOpen(false);
     setActiveTab('briefing');
     setToastMessage('Progresso da investigação reiniciado.');
   };
 
-  const handleStartOrContinue = () => {
-    const startId = caseData.meta.startingLocationId;
-    if (!session.started) {
-      setSession((prev) => ({ ...prev, started: true }));
-      if (startId && caseData.locations[startId]) {
-        handleRequestVisitLocation(startId);
-        return;
-      }
-    }
-    setActiveTab('directory');
-  };
-
   const handleRequestVisitLocation = (locationId: string) => {
-    const loc = caseData.locations[locationId];
+    const loc = activeCase.locations[locationId];
     if (!loc) return;
 
-    // If already visited or report already completed, open directly without confirmation
     if (
       session.visitedLocationIds.includes(locationId) ||
       session.reportStage === 'completed'
@@ -136,16 +193,26 @@ export const App: React.FC = () => {
       return;
     }
 
-    // Otherwise open confirmation modal to prevent accidental clicks & spoilers
     setPendingVisitId(locationId);
+  };
+
+  const handleStartOrContinue = () => {
+    const startId = activeCase.meta.startingLocationId;
+    if (!session.started) {
+      setSession((prev) => (prev ? { ...prev, started: true } : prev));
+      if (startId && activeCase.locations[startId]) {
+        handleRequestVisitLocation(startId);
+        return;
+      }
+    }
+    setActiveTab('directory');
   };
 
   const handleConfirmVisit = (locationId: string) => {
     setPendingVisitId(null);
     setSession((prev) => {
-      if (prev.visitedLocationIds.includes(locationId)) {
-        return prev;
-      }
+      if (!prev) return prev;
+      if (prev.visitedLocationIds.includes(locationId)) return prev;
       return {
         ...prev,
         started: true,
@@ -156,7 +223,7 @@ export const App: React.FC = () => {
   };
 
   const handleOpenLocationReadOnly = (locationId: string) => {
-    if (caseData.locations[locationId]) {
+    if (activeCase.locations[locationId]) {
       setReadingLocationId(locationId);
     }
   };
@@ -168,6 +235,7 @@ export const App: React.FC = () => {
 
   const handleToggleStarLocation = (locationId: string) => {
     setSession((prev) => {
+      if (!prev) return prev;
       const exists = prev.starredLocationIds.includes(locationId);
       return {
         ...prev,
@@ -179,21 +247,26 @@ export const App: React.FC = () => {
   };
 
   const handleChangeLocationNote = (locationId: string, note: string) => {
-    setSession((prev) => ({
-      ...prev,
-      notesByLocation: {
-        ...prev.notesByLocation,
-        [locationId]: note,
-      },
-    }));
+    setSession((prev) =>
+      prev
+        ? {
+            ...prev,
+            notesByLocation: {
+              ...prev.notesByLocation,
+              [locationId]: note,
+            },
+          }
+        : prev
+    );
   };
 
   const handleUpdateGeneralNotes = (generalNotes: string) => {
-    setSession((prev) => ({ ...prev, generalNotes }));
+    setSession((prev) => (prev ? { ...prev, generalNotes } : prev));
   };
 
   const handleToggleReadArticle = (articleId: string) => {
     setSession((prev) => {
+      if (!prev) return prev;
       const exists = prev.readArticleIds.includes(articleId);
       return {
         ...prev,
@@ -206,6 +279,7 @@ export const App: React.FC = () => {
 
   const handleToggleStarArticle = (articleId: string) => {
     setSession((prev) => {
+      if (!prev) return prev;
       const exists = prev.starredArticleIds.includes(articleId);
       return {
         ...prev,
@@ -217,34 +291,47 @@ export const App: React.FC = () => {
   };
 
   const handleChangeReportStage = (reportStage: ReportStage) => {
-    setSession((prev) => ({ ...prev, reportStage }));
+    setSession((prev) => (prev ? { ...prev, reportStage } : prev));
   };
 
   const handleAnswerChange = (questionId: string, answer: string) => {
-    setSession((prev) => ({
-      ...prev,
-      answers: { ...prev.answers, [questionId]: answer },
-    }));
+    setSession((prev) =>
+      prev
+        ? {
+            ...prev,
+            answers: { ...prev.answers, [questionId]: answer },
+          }
+        : prev
+    );
   };
 
   const handleSelfEvaluationChange = (questionId: string, isCorrect: boolean) => {
-    setSession((prev) => ({
-      ...prev,
-      selfEvaluations: { ...prev.selfEvaluations, [questionId]: isCorrect },
-    }));
+    setSession((prev) =>
+      prev
+        ? {
+            ...prev,
+            selfEvaluations: { ...prev.selfEvaluations, [questionId]: isCorrect },
+          }
+        : prev
+    );
   };
 
   const handleCompleteReport = () => {
-    setSession((prev) => ({
-      ...prev,
-      reportStage: 'completed',
-      completedAt: new Date().toISOString(),
-    }));
+    setSession((prev) => {
+      if (!prev) return prev;
+      const { finalScore } = computeScore(activeCase, prev);
+      return {
+        ...prev,
+        reportStage: 'completed',
+        finalScore,
+        completedAt: new Date().toISOString(),
+      };
+    });
   };
 
-  const pendingLocation = pendingVisitId ? caseData.locations[pendingVisitId] ?? null : null;
+  const pendingLocation = pendingVisitId ? activeCase.locations[pendingVisitId] ?? null : null;
   const readingLocation = readingLocationId
-    ? caseData.locations[readingLocationId] ?? null
+    ? activeCase.locations[readingLocationId] ?? null
     : null;
   const readingVisitNumber = readingLocation
     ? (() => {
@@ -256,20 +343,17 @@ export const App: React.FC = () => {
   return (
     <>
       <AppShell
-        caseData={caseData}
-        caseSource={caseSource}
+        caseData={activeCase}
         activeTab={activeTab}
         leadsUsed={leadsUsed}
         visitedCount={session.visitedLocationIds.length}
         reportCompleted={session.reportStage === 'completed'}
         onSelectTab={setActiveTab}
-        onOpenImport={() => setImportOpen(true)}
+        onExitToOperations={handleExitToOperations}
         onOpenReset={() => setResetOpen(true)}
-        onRestoreDemo={handleRestoreDemo}
       >
-        {/* Toast feedback banner */}
         {toastMessage && (
-          <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm text-emerald-200">
+          <div className="mb-5 flex items-center justify-between gap-3 border border-emerald-500/40 bg-emerald-500/12 px-4 py-3 text-sm text-emerald-200">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
               {toastMessage}
@@ -277,7 +361,7 @@ export const App: React.FC = () => {
             <button
               type="button"
               onClick={() => setToastMessage(null)}
-              className="rounded p-1 text-emerald-300/80 hover:bg-emerald-500/20 hover:text-emerald-100"
+              className="p-1 text-emerald-300/80 hover:bg-emerald-500/20 hover:text-emerald-100"
               aria-label="Fechar aviso"
             >
               <X className="h-4 w-4" />
@@ -287,22 +371,19 @@ export const App: React.FC = () => {
 
         {activeTab === 'briefing' && (
           <BriefingView
-            caseData={caseData}
-            caseSource={caseSource}
+            caseData={activeCase}
             session={session}
             leadsUsed={leadsUsed}
             onStartOrContinue={handleStartOrContinue}
             onRequestVisitLocation={handleRequestVisitLocation}
             onUpdateGeneralNotes={handleUpdateGeneralNotes}
-            onOpenImport={() => setImportOpen(true)}
-            onRestoreDemo={handleRestoreDemo}
             onOpenReset={() => setResetOpen(true)}
           />
         )}
 
         {activeTab === 'map' && (
           <MapView
-            caseData={caseData}
+            caseData={activeCase}
             session={session}
             highlightedLocationId={highlightedLocationId}
             onRequestVisitLocation={handleRequestVisitLocation}
@@ -311,7 +392,7 @@ export const App: React.FC = () => {
 
         {activeTab === 'directory' && (
           <DirectoryView
-            caseData={caseData}
+            caseData={activeCase}
             session={session}
             onRequestVisitLocation={handleRequestVisitLocation}
             onViewOnMap={handleViewOnMap}
@@ -320,7 +401,7 @@ export const App: React.FC = () => {
 
         {activeTab === 'newspaper' && (
           <NewspaperView
-            newspaper={caseData.newspaper}
+            newspaper={activeCase.newspaper}
             session={session}
             onToggleReadArticle={handleToggleReadArticle}
             onToggleStarArticle={handleToggleStarArticle}
@@ -329,7 +410,7 @@ export const App: React.FC = () => {
 
         {activeTab === 'report' && (
           <ReportView
-            caseData={caseData}
+            caseData={activeCase}
             session={session}
             leadsUsed={leadsUsed}
             onChangeReportStage={handleChangeReportStage}
@@ -338,22 +419,22 @@ export const App: React.FC = () => {
             onCompleteReport={handleCompleteReport}
             onOpenLocationReadOnly={handleOpenLocationReadOnly}
             onOpenReset={() => setResetOpen(true)}
+            onExitToOperations={handleExitToOperations}
           />
         )}
       </AppShell>
 
-      {/* Modals */}
       <ConfirmVisitModal
         location={pendingLocation}
         currentLeadsCount={leadsUsed}
-        parLeads={caseData.meta.masterDetective.parLeads}
+        parLeads={activeCase.meta.masterDetective.parLeads}
         onConfirm={handleConfirmVisit}
         onCancel={() => setPendingVisitId(null)}
       />
 
       <LocationReaderModal
         location={readingLocation}
-        meta={caseData.meta}
+        meta={activeCase.meta}
         visitNumber={readingVisitNumber}
         isStarred={
           readingLocation ? session.starredLocationIds.includes(readingLocation.id) : false
@@ -365,15 +446,9 @@ export const App: React.FC = () => {
         onClose={() => setReadingLocationId(null)}
       />
 
-      <ImportCaseModal
-        open={importOpen}
-        onClose={() => setImportOpen(false)}
-        onImportSuccess={(imported) => handleImportSuccess(imported)}
-      />
-
       <ConfirmResetModal
         open={resetOpen}
-        caseTitle={caseData.meta.title}
+        caseTitle={activeCase.meta.title}
         onConfirm={handleConfirmReset}
         onCancel={() => setResetOpen(false)}
       />

@@ -96,6 +96,13 @@ Etiqueta `paper-kraft` com furo (círculo vazado), número do caso em mono e tí
 - **Desktop:** coluna lateral `asphalt-900`, faixa de fita de isolamento fina no topo, itens como índice de terminal (`01 BRIEFING`), ativo com barra `tape` à esquerda.
 - **Mobile:** barra inferior plana (`asphalt-900`), rótulos mono caixa-alta, ativo com filete `tape` no topo.
 
+### 4.6 Central de Operações (mapa dos EUA)
+Tela inicial do jogo: **mesa de operações** com o mapa tático dos EUA (referência: sala de operações escura, bordas luminosas e marcadores em losango).
+- **Mapa:** estados em `asphalt-900` com contorno fino `steel-400` a baixa opacidade; grade fina (a cada 10% de `normalized-100`) e marcas de coordenadas em mono. Estado do escritório selecionado recebe tinta `stamp` (~25%) e contorno luminoso discreto. Sem gradientes coloridos.
+- **Marcadores:** botões HTML sobre o SVG (alvo de toque ≥ 36px), losango plano (quadrado rotacionado a 45°) com **cor + selo de dificuldade**: Iniciante = `steel-400` com 1 chevron; Intermediário = `tape` com 2; Avançado = `stamp-400` com 3. Escritório sem caso jogável aparece **esmaecido com cadeado**; o selecionado ganha anel `tape`.
+- **Gaveta de dossiê:** coluna lateral (desktop) ou *bottom sheet* (mobile). Cabeçalho em etiqueta kraft; cada caso é uma **ficha de papel** com número em mono. Casos `coming_soon`/`locked` recebem **fita de evidência diagonal** e carimbo **ARQUIVO EM PREPARAÇÃO** / **ARQUIVO SELADO**; casos concluídos recebem carimbo **ENCERRADO** + pontuação.
+- **Mobile:** o mapa fica em um painel de rolagem horizontal (largura mínima ~560px) e o **índice de escritórios** em tabela mono, logo abaixo, garante seleção fácil e acessível por teclado.
+
 ---
 
 ## 5. Tipos de documento (`docType`)
@@ -123,9 +130,11 @@ O leitor de pistas escolhe um componente conforme `locations[id].docType` (ver [
 | Documentos por `docType` + anexos | `src/components/documents/` |
 | Leitor de pistas (mesa + documento + anotações) | `src/components/LocationReaderModal.tsx` |
 | Navegação + etiqueta de caso | `src/components/AppShell.tsx` |
+| Central de Operações (mapa dos EUA, marcadores, gaveta de dossiê) | `src/pages/OperationsScreen.tsx`, `src/components/operations/`, `src/data/usStates.ts` (gerado por `npm run gen:us-map`) |
 
 ## 7. Roteiro de adoção
 
-1. ✅ **Passo 1 (atual):** tema global, navegação, leitor de pistas e componentes por `docType`.
-2. ⏳ **Passo 2:** redesign detalhado do **Mapa** (carta/mesa de operações, alfinetes e barbante) e do **Jornal** (impressão de jornal em papel-jornal sobre a mesa).
-3. ⏳ **Passo 3:** **Diretório** como terminal completo (tabela), **Briefing** como capa de pasta e **Relatório Final** como formulário oficial com carimbos.
+1. ✅ **Passo 1:** tema global, navegação, leitor de pistas e componentes por `docType`.
+2. ✅ **Passo 1.5:** Central de Operações (mapa dos EUA + gaveta de dossiê).
+3. ⏳ **Passo 2:** redesign detalhado do **Mapa da cidade** (carta/mesa de operações, alfinetes e barbante) e do **Jornal** (papel-jornal sobre a mesa).
+4. ⏳ **Passo 3:** **Diretório** como terminal completo (tabela), **Briefing** como capa de pasta e **Relatório Final** como formulário oficial com carimbos.

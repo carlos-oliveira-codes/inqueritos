@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Calendar,
   Clock,
-  FileJson,
   MapPin,
   NotebookPen,
   Play,
@@ -18,27 +17,21 @@ import { RichText } from '../components/RichText';
 
 interface BriefingViewProps {
   caseData: CasePackage;
-  caseSource: 'demo' | 'imported';
   session: CaseSession;
   leadsUsed: number;
   onStartOrContinue: () => void;
   onRequestVisitLocation: (locationId: string) => void;
   onUpdateGeneralNotes: (notes: string) => void;
-  onOpenImport: () => void;
-  onRestoreDemo: () => void;
   onOpenReset: () => void;
 }
 
 export const BriefingView: React.FC<BriefingViewProps> = ({
   caseData,
-  caseSource,
   session,
   leadsUsed,
   onStartOrContinue,
   onRequestVisitLocation,
   onUpdateGeneralNotes,
-  onOpenImport,
-  onRestoreDemo,
   onOpenReset,
 }) => {
   const { meta, locations } = caseData;
@@ -136,25 +129,6 @@ export const BriefingView: React.FC<BriefingViewProps> = ({
                 <MapPin className="h-4 w-4" />
                 {startingVisited ? 'Rever Local Inicial' : 'Abrir Local Inicial'} (
                 <span className="font-mono">{startingLoc.addressCode}</span>)
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={onOpenImport}
-              className="inline-flex items-center gap-2 rounded-xl border border-parchment-200/15 bg-noir-850 px-4 py-3 text-sm font-medium text-parchment-200 transition hover:bg-noir-800"
-            >
-              <FileJson className="h-4 w-4 text-brass-400" />
-              Importar Caso (.json)
-            </button>
-
-            {caseSource === 'imported' && (
-              <button
-                type="button"
-                onClick={onRestoreDemo}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-parchment-200/12 px-3.5 py-3 text-xs font-medium text-parchment-300 transition hover:bg-noir-850 hover:text-parchment-100"
-              >
-                Voltar ao Caso Demo
               </button>
             )}
           </div>

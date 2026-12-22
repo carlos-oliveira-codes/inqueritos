@@ -9,15 +9,14 @@ Acompanhamento das fases de desenvolvimento do MVP e evolução futura.
 - [x] Definir schema completo de pacotes de caso JSON ([docs/DATA_SCHEMA.md](./DATA_SCHEMA.md))
 - [x] Configurar `.gitignore` protegendo `casos-privados/`, `node_modules/`, `dist/` e `.env`
 - [x] Criar estrutura da pasta `casos-privados/` (isolada do Git público)
-- [x] Criar caso de teste público `casos-demo/mini-caso.json` compatível com o schema
+- [x] Criar caso de teste público `mini-caso.json` compatível com o schema (posteriormente migrado para `public/cases/demo-relogio-parado.json`)
 - [x] Revisar e aprovar a especificação e o schema antes de iniciar o código React
 
 ## Fase 2 — MVP Offline Funcional (React + TypeScript + Tailwind) `✅ Concluída`
 - [x] Inicializar projeto Vite + React + TypeScript + Tailwind CSS na raiz preservando `docs/`, `casos-demo/`, `casos-privados/` e `.gitignore`
-- [x] Configurar tema escuro de alto contraste (estética dossiê/noir minimalista, tipografia editorial e navegação responsiva: barra inferior no mobile e barra lateral no desktop)
+- [x] Configurar tema escuro de alto contraste e navegação responsiva (barra inferior no mobile e barra lateral no desktop)
 - [x] Criar tipos TypeScript espelhando `docs/DATA_SCHEMA.md` (`src/types/`)
 - [x] Implementar validador completo conforme a Seção 3 do `docs/DATA_SCHEMA.md` (`src/services/caseValidator.ts`)
-- [x] Carregar automaticamente `casos-demo/mini-caso.json` e adicionar botão/modal **Importar Caso (.json)** com validação detalhada e suporte a arrastar/soltar
 - [x] Criar camada `SessionRepository` com persistência offline em `localStorage` (`src/services/sessionRepository.ts`) e botão **Reiniciar Caso** (preparada para evoluir para Supabase)
 - [x] Implementar as 5 telas essenciais:
   - [x] **Briefing**: capa do caso, dados iniciais, relato narrativo, botão iniciar/continuar, Linha do Tempo de visitas e Caderno do Investigador
@@ -25,30 +24,38 @@ Acompanhamento das fases de desenvolvimento do MVP e evolução futura.
   - [x] **Diretório**: busca instantânea (sem acentos/maiúsculas) por nome, descrição, código ou aliases, filtro por categoria, consulta direta de código e confirmação antes de visitar (alertando quando `countsAsLead: true`)
   - [x] **Jornal**: leitor editorial agrupado por seção com marcação de artigos lidos e relevantes
   - [x] **Relatório Final**: exibição de pistas usadas, perguntas `single_choice` e `self_evaluated`, cálculo de pontuação com penalidade `extraLeadPenalty` acima de `parLeads`, resolução do Detetive Mestre e comparativo de trajetória (`masterPath` vs. jogador)
-- [x] Validar build de produção (`tsc -b && vite build`) e testes do validador contra `casos-demo/mini-caso.json`
+- [x] Validar build de produção (`tsc -b && vite build`) e testes do validador
 
-## Fase 2.5 — Identidade Visual "Investigação Policial Realista" `🔄 Em andamento`
+## Fase 2.5 — Identidade Visual "Investigação Policial Realista" & Catálogo Interno `🔄 Em andamento`
 Direção de arte em [docs/DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md). Mesa grafite + pastas/fichas de papel + terminal policial; sem visual de dashboard SaaS.
 - [x] **Passo 1 — Base visual e documentos**
   - [x] Criar `docs/DESIGN_SYSTEM.md` (paleta, tipografia, superfícies diegéticas, carimbos, terminal, regras proibidas)
   - [x] Tema global em `src/index.css` (tokens asfalto/papel/acentos, raios ≤ 3px, ruído SVG, fontes IBM Plex Mono + Source Sans 3 + Oswald); paleta herdada remapeada para as telas ainda não redesenhadas
   - [x] Navegação redesenhada: coluna lateral de terminal com etiqueta de pasta kraft (desktop) e barra inferior plana (mobile)
   - [x] `docs/DATA_SCHEMA.md`: campos opcionais `locations[].docType` e `locations[].attachments` (compatível com todos os arquivos `1.0`; regras 9 e 10 de validação)
-  - [x] Tipos + validador atualizados; `casos-demo/mini-caso.json` com `docType`/`attachments`; novo `casos-demo/vitrine-documentos.json` exibindo os 5 `docType`
+  - [x] Tipos + validador atualizados; caso demo com `docType`/`attachments`; `casos-demo/vitrine-documentos.json` exibindo os 5 `docType`
   - [x] Leitor de pistas com componente por `docType`: depoimento, laudo pericial, relatório de campo, registro digital e boletim + etiquetas de evidência (`src/components/documents/`)
-- [ ] **Passo 2 — Redesign do Mapa** (carta/mesa de operações) **e do Jornal** (papel-jornal sobre a mesa)
+- [x] **Passo 1.5 — Jogo Fechado, Catálogo Interno e Central de Operações (Mapa dos EUA)**
+  - [x] Remover completamente o fluxo/botão **"Importar Caso (.json)"** da interface (`ImportCaseModal.tsx` removido, `App.tsx`, `AppShell.tsx` e `BriefingView.tsx` limpos, limpeza automática de chaves antigas do `localStorage`)
+  - [x] Atualizar `docs/SPEC.md`, `docs/DATA_SCHEMA.md` (Seção 0) e `docs/DESIGN_SYSTEM.md` (Seção 4.6) documentando a arquitetura de **2 níveis de mapa** (Nível 1: EUA via `catalog.json` → Nível 2: cidade do caso via `<caso>.json`)
+  - [x] Criar catálogo interno `public/cases/catalog.json` com 5 escritórios de campo nos EUA (Albuquerque/Iniciante, Boston/Intermediário, Chicago/Intermediário, Nova York/Avançado, Los Angeles/Avançado) e mover `mini-caso.json` para `public/cases/demo-relogio-parado.json` (vinculado como `available` em Albuquerque; demais cidades marcadas como `coming_soon` / `locked`)
+  - [x] Gerar malha SVG limpa dos 50 estados + DC em `src/data/usStates.ts` (projeção Albers USA via `scripts/build-us-map.mjs`) e utilitário `npm run map:coords -- <lat> <lon>` (`scripts/geo-to-map.mjs`) para converter latitude/longitude em `normalized-100`
+  - [x] Criar tipos (`src/types/catalog.ts`), validador do catálogo (`src/services/catalogValidator.ts`), carregador sob demanda via `fetch` (`src/services/contentLoader.ts`) e cálculo compartilhado de pontuação (`src/services/scoring.ts`) persistindo `finalScore` na sessão ao concluir o relatório
+  - [x] Construir **Tela Inicial de Operações** (`src/pages/OperationsScreen.tsx`, `src/components/operations/UsMapBoard.tsx`, `OfficeDossierDrawer.tsx`, `difficulty.tsx`): mapa tático escuro dos EUA com grade, legenda de dificuldade por cor/selo, tabela acessível de escritórios e gaveta de dossiê lateral/mobile exibindo dificuldade da região, progresso salvo (não iniciado / em andamento / concluído + pontuação), selos **ARQUIVO EM PREPARAÇÃO / ARQUIVO SELADO** e botão **"Abrir Inquérito"**
+  - [x] Adicionar botão discreto **"Voltar ao Mapa dos EUA"** no `AppShell` (sidebar e cabeçalho mobile) e no encerramento do `ReportView`, permitindo alternar livremente entre cidades/casos sem perder progresso
+- [ ] **Passo 2 — Redesign do Mapa da Cidade** (carta/mesa de operações, alfinetes e barbante) **e do Jornal** (papel-jornal sobre a mesa)
 - [ ] **Passo 3 — Diretório** como terminal em tabela, **Briefing** como capa de pasta, **Relatório Final** como formulário oficial com carimbos
 - [ ] Self-host das fontes (necessário para uso 100% offline na Fase 3/PWA)
 
-## Fase 3 — Mapa Avançado, Arte de Londres e PWA Offline `⏳ Pendente`
-- [ ] Adicionar imagem ilustrada/histórica do mapa de Londres (com suporte a `meta.map.imageUrl` customizado)
-- [ ] Implementar zoom fluido (*pinch-to-zoom*, scroll, botões `+`/`-`/resetar) e arraste (*pan*) no mapa
-- [ ] Configurar PWA (`vite-plugin-pwa`, `manifest.webmanifest`, ícones e cache offline dos assets)
+## Fase 3 — Mapa Avançado, Arte das Cidades e PWA Offline `⏳ Pendente`
+- [ ] Adicionar arte/mapas ilustrados das cidades (com suporte a `meta.map.imageUrl` customizado)
+- [ ] Implementar zoom fluido (*pinch-to-zoom*, scroll, botões `+`/`-`/resetar) e arraste (*pan*) no mapa da cidade
+- [ ] Configurar PWA (`vite-plugin-pwa`, `manifest.webmanifest`, ícones e cache offline dos assets e dos casos em `public/cases/`)
 
-## Fase 4 — Polimento, Acessibilidade e Biblioteca de Casos `⏳ Pendente`
-- [ ] Suporte a múltiplos casos importados em biblioteca local (IndexedDB)
+## Fase 4 — Polimento, Acessibilidade e Novos Casos `⏳ Pendente`
+- [ ] Adicionar novos casos jogáveis para Boston, Chicago, Nova York e Los Angeles no `public/cases/catalog.json`
 - [ ] Revisão detalhada de acessibilidade (teclado/leitores de tela) e testes ponta a ponta automatizados
-- [ ] Exportar/importar progresso de investigação
+- [ ] Exportar/importar backup do progresso do jogador
 
 ## Fase 5 — Multiplayer e Nuvem com Supabase `⏳ Futuro`
 - [ ] Modelar tabelas no Supabase (`rooms`, `room_players`, `room_events`, `shared_notes`)

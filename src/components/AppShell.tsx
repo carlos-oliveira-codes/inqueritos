@@ -1,8 +1,8 @@
 import React from 'react';
 import {
+  ArrowLeft,
   BookOpen,
   ClipboardCheck,
-  FileJson,
   FolderSearch,
   Map as MapIcon,
   Newspaper,
@@ -14,15 +14,13 @@ import { SvgDefs } from './paper';
 
 interface AppShellProps {
   caseData: CasePackage;
-  caseSource: 'demo' | 'imported';
   activeTab: NavTab;
   leadsUsed: number;
   visitedCount: number;
   reportCompleted: boolean;
   onSelectTab: (tab: NavTab) => void;
-  onOpenImport: () => void;
+  onExitToOperations: () => void;
   onOpenReset: () => void;
-  onRestoreDemo: () => void;
   children: React.ReactNode;
 }
 
@@ -42,15 +40,13 @@ const NAV_ITEMS: Array<{
 
 export const AppShell: React.FC<AppShellProps> = ({
   caseData,
-  caseSource,
   activeTab,
   leadsUsed,
   visitedCount,
   reportCompleted,
   onSelectTab,
-  onOpenImport,
+  onExitToOperations,
   onOpenReset,
-  onRestoreDemo,
   children,
 }) => {
   const { meta } = caseData;
@@ -66,11 +62,19 @@ export const AppShell: React.FC<AppShellProps> = ({
         <div className="sticky top-0 flex h-dvh flex-col">
           <div className="tape-stripe" />
 
-          <div className="border-b border-asphalt-700 px-5 py-5">
+          <div className="border-b border-asphalt-700 px-5 py-4">
+            <button
+              type="button"
+              onClick={onExitToOperations}
+              className="mb-3 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-parchment-400 transition hover:text-brass-300"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Voltar ao Mapa dos EUA
+            </button>
             <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-steel-400">
               Sistema de Investigação
             </p>
-            <h1 className="mt-1 font-display text-2xl font-bold uppercase tracking-[0.06em] text-parchment-50">
+            <h1 className="mt-0.5 font-display text-2xl font-bold uppercase tracking-[0.06em] text-parchment-50">
               Sherlock Digital
             </h1>
           </div>
@@ -81,9 +85,6 @@ export const AppShell: React.FC<AppShellProps> = ({
               <span className="absolute right-3 top-3 h-3 w-3 rounded-full bg-asphalt-900 ring-2 ring-paper-kraft-dark" />
               <p className="form-label">
                 Pasta nº <span className="font-semibold text-ink">{meta.caseNumber}</span>
-                <span className="ml-2 border border-ink-soft/60 px-1 text-[10px]">
-                  {caseSource === 'demo' ? 'DEMO' : 'IMPORTADO'}
-                </span>
               </p>
               <p className="mt-1.5 font-display text-lg font-semibold uppercase leading-tight tracking-wide text-ink">
                 {meta.title}
@@ -170,32 +171,21 @@ export const AppShell: React.FC<AppShellProps> = ({
           <div className="space-y-2 border-t border-asphalt-700 p-4">
             <button
               type="button"
-              onClick={onOpenImport}
-              className="flex w-full items-center justify-center gap-2 border border-brass-500/60 bg-brass-500/10 px-3 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-brass-300 transition hover:bg-brass-500/20"
+              onClick={onExitToOperations}
+              className="flex w-full items-center justify-center gap-2 border border-asphalt-600 bg-asphalt-850 px-3 py-2 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-parchment-200 transition hover:border-brass-500/60 hover:text-brass-300"
             >
-              <FileJson className="h-4 w-4" />
-              Importar Caso (.json)
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Voltar ao Mapa dos EUA
             </button>
 
-            <div className="flex gap-2">
-              {caseSource === 'imported' && (
-                <button
-                  type="button"
-                  onClick={onRestoreDemo}
-                  className="flex-1 border border-asphalt-600 bg-asphalt-850 px-2.5 py-2 font-mono text-[10px] uppercase tracking-[0.1em] text-parchment-300 transition hover:bg-asphalt-800 hover:text-parchment-50"
-                >
-                  Caso demo
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={onOpenReset}
-                className="flex flex-1 items-center justify-center gap-1.5 border border-asphalt-600 bg-asphalt-850 px-2.5 py-2 font-mono text-[10px] uppercase tracking-[0.1em] text-parchment-300 transition hover:border-crimson-500 hover:text-crimson-400"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Reiniciar caso
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onOpenReset}
+              className="flex w-full items-center justify-center gap-1.5 border border-asphalt-700 bg-asphalt-900 px-2.5 py-2 font-mono text-[10px] uppercase tracking-[0.1em] text-parchment-400 transition hover:border-crimson-500 hover:text-crimson-400"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reiniciar caso
+            </button>
           </div>
         </div>
       </aside>
@@ -203,41 +193,40 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* ============ Mobile: cabeçalho ============ */}
       <header className="sticky top-0 z-30 border-b border-asphalt-700 bg-asphalt-900 md:hidden">
         <div className="tape-stripe" style={{ height: 4 }} />
-        <div className="flex items-center justify-between gap-2 px-4 py-2.5">
-          <div className="min-w-0">
-            <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
-              <span className="font-semibold text-brass-400">{meta.caseNumber}</span>
-              <span className="text-asphalt-600">|</span>
-              <span className={overPar ? 'text-crimson-400' : 'text-parchment-200'}>
-                Pistas {leadsUsed}/{parLeads}
-              </span>
-            </p>
-            <p className="truncate font-display text-base font-semibold uppercase tracking-wide text-parchment-50">
-              {meta.title}
-            </p>
+        <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={onExitToOperations}
+              className="shrink-0 border border-asphalt-600 bg-asphalt-850 p-1.5 text-parchment-200 transition hover:border-brass-500/60 hover:text-brass-300"
+              title="Voltar ao Mapa dos EUA"
+              aria-label="Voltar ao Mapa dos EUA"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
+                <span className="font-semibold text-brass-400">{meta.caseNumber}</span>
+                <span className="text-asphalt-600">|</span>
+                <span className={overPar ? 'text-crimson-400' : 'text-parchment-200'}>
+                  Pistas {leadsUsed}/{parLeads}
+                </span>
+              </p>
+              <p className="truncate font-display text-base font-semibold uppercase tracking-wide text-parchment-50">
+                {meta.title}
+              </p>
+            </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onOpenImport}
-              className="inline-flex items-center gap-1.5 border border-brass-500/60 bg-brass-500/10 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-brass-300"
-              title="Importar Caso (.json)"
-              aria-label="Importar Caso (.json)"
-            >
-              <FileJson className="h-3.5 w-3.5" />
-              .json
-            </button>
-            <button
-              type="button"
-              onClick={onOpenReset}
-              className="border border-asphalt-600 bg-asphalt-850 p-1.5 text-parchment-300 hover:text-crimson-400"
-              title="Reiniciar Caso"
-              aria-label="Reiniciar Caso"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onOpenReset}
+            className="shrink-0 border border-asphalt-600 bg-asphalt-850 p-1.5 text-parchment-300 hover:text-crimson-400"
+            title="Reiniciar Caso"
+            aria-label="Reiniciar Caso"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </button>
         </div>
       </header>
 

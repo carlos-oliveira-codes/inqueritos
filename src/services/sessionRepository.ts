@@ -1,9 +1,11 @@
 import type { CasePackage } from '../types/case';
-import type { CaseSession, StoredCaseRecord } from '../types/session';
+import type { CaseProgress } from '../types/catalog';
+import type { CaseSession } from '../types/session';
 
 const SESSION_PREFIX = 'sherlock_digital_session_v1:';
-const CUSTOM_CASE_KEY = 'sherlock_digital_imported_case_v1';
-const ACTIVE_SOURCE_KEY = 'sherlock_digital_active_source_v1';
+
+/** Chaves da Fase 2 (importador removido): limpas uma vez para não deixar lixo no navegador. */
+const LEGACY_KEYS = ['sherlock_digital_imported_case_v1', 'sherlock_digital_active_source_v1'];
 
 export interface SessionRepository {
   loadSession(caseId: string): CaseSession;
@@ -24,6 +26,7 @@ export function createEmptySession(caseId: string): CaseSession {
     reportStage: 'locked',
     answers: {},
     selfEvaluations: {},
+    finalScore: null,
     completedAt: null,
     updatedAt: new Date().toISOString(),
   };
@@ -35,8 +38,9 @@ export const localSessionRepository: SessionRepository = {
       const raw = localStorage.getItem(`${SESSION_PREFIX}${caseId}`);
       if (!raw) return createEmptySession(caseId);
       const parsed = JSON.parse(raw) as Partial<CaseSession>;
+      const empty = createEmptySession(caseId);
       return {
-        ...createEmptySession(caseId),
+        ...empty,
         ...parsed,
         caseId,
         visitedLocationIds: Array.isArray(parsed.visitedLocationIds)
@@ -49,18 +53,16 @@ export const localSessionRepository: SessionRepository = {
           parsed.notesByLocation && typeof parsed.notesByLocation === 'object'
             ? parsed.notesByLocation
             : {},
-        readArticleIds: Array.isArray(parsed.readArticleIds)
-          ? parsed.readArticleIds
-          : [],
+        readArticleIds: Array.isArray(parsed.readArticleIds) ? parsed.readArticleIds : [],
         starredArticleIds: Array.isArray(parsed.starredArticleIds)
           ? parsed.starredArticleIds
           : [],
-        answers:
-          parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
+        answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
         selfEvaluations:
           parsed.selfEvaluations && typeof parsed.selfEvaluations === 'object'
             ? parsed.selfEvaluations
             : {},
+        finalScore: typeof parsed.finalScore === 'number' ? parsed.finalScore : null,
       };
     } catch {
       return createEmptySession(caseId);
@@ -69,64 +71,49 @@ export const localSessionRepository: SessionRepository = {
 
   saveSession(session: CaseSession): void {
     try {
-      const toSave: CaseSession = {
-        ...session,
-        updatedAt: new Date().toISOString(),
-      };
+      const toSave: CaseSession = { ...session, updatedAt: new Date().toISOString() };
       localStorage.setItem(`${SESSION_PREFIX}${session.caseId}`, JSON.stringify(toSave));
     } catch {
-      // Ignore storage quota errors gracefully
+      // Ignora erros de cota de armazenamento
     }
   },
 
   resetSession(caseId: string): CaseSession {
-    const fresh = createEmptySession(caseId);
     try {
       localStorage.removeItem(`${SESSION_PREFIX}${caseId}`);
     } catch {
-      // Ignore
+      // Ignora
     }
-    return fresh;
+    return createEmptySession(caseId);
   },
 };
 
-export function saveImportedCase(caseData: CasePackage): StoredCaseRecord {
-  const record: StoredCaseRecord = {
-    source: 'imported',
-    importedAt: new Date().toISOString(),
-    caseData,
+export function cleanupLegacyStorage(): void {
+  try {
+    for (const key of LEGACY_KEYS) localStorage.removeItem(key);
+  } catch {
+    // Ignora
+  }
+}
+
+/** Resumo de progresso para a Central de Operações (não depende do conteúdo do caso). */
+export function readCaseProgress(caseId: string): CaseProgress {
+  const s = localSessionRepository.loadSession(caseId);
+  if (s.reportStage === 'completed') {
+    return {
+      status: 'completed',
+      visitedCount: s.visitedLocationIds.length,
+      finalScore: s.finalScore,
+      completedAt: s.completedAt,
+    };
+  }
+  const started = s.started || s.visitedLocationIds.length > 0;
+  return {
+    status: started ? 'in_progress' : 'not_started',
+    visitedCount: s.visitedLocationIds.length,
+    finalScore: null,
+    completedAt: null,
   };
-  try {
-    localStorage.setItem(CUSTOM_CASE_KEY, JSON.stringify(record));
-    localStorage.setItem(ACTIVE_SOURCE_KEY, 'imported');
-  } catch {
-    // Ignore storage errors
-  }
-  return record;
-}
-
-export function loadStoredImportedCase(): StoredCaseRecord | null {
-  try {
-    const activeSource = localStorage.getItem(ACTIVE_SOURCE_KEY);
-    if (activeSource !== 'imported') return null;
-    const raw = localStorage.getItem(CUSTOM_CASE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as StoredCaseRecord;
-    if (parsed && parsed.caseData && parsed.caseData.meta?.id) {
-      return parsed;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-export function setActiveSourceDemo(): void {
-  try {
-    localStorage.setItem(ACTIVE_SOURCE_KEY, 'demo');
-  } catch {
-    // Ignore
-  }
 }
 
 export function countLeadsUsed(caseData: CasePackage, visitedLocationIds: string[]): number {

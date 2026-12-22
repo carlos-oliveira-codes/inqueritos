@@ -14,12 +14,8 @@ export interface CaseSession {
   reportStage: ReportStage;
   answers: Record<string, string>;
   selfEvaluations: Record<string, boolean>;
+  /** Pontuação final salva ao concluir o relatório (exibida na Central de Operações). */
+  finalScore: number | null;
   completedAt: string | null;
   updatedAt: string;
-}
-
-export interface StoredCaseRecord {
-  source: 'demo' | 'imported';
-  importedAt?: string;
-  caseData: import('./case').CasePackage;
 }

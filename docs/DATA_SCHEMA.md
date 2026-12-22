@@ -1,6 +1,88 @@
 # Schema de Dados de Caso (`schemaVersion: "1.0"`)
 
-Este documento define o formato JSON oficial de um pacote de caso do **Sherlock Digital**. Todo arquivo `.json` importado pela aplicação ou armazenado em `casos-demo/` e `casos-privados/` deve obedecer integralmente a esta especificação.
+Este documento define os formatos JSON oficiais do **Sherlock Digital**, em **dois níveis**:
+
+1. **Catálogo** (`public/cases/catalog.json`) — lista de escritórios de campo (cidades dos EUA) e dos casos vinculados a cada um. Alimenta a Central de Operações (mapa dos EUA). Ver [Seção 0](#0-catálogo-de-casos-catalogjson).
+2. **Pacote de caso** (`public/cases/<arquivo>.json`) — um caso individual (`schemaVersion: "1.0"`). Ver Seções 1 a 4. O formato de cada caso **permanece inalterado**; o catálogo apenas o referencia por `filePath`.
+
+O jogador **não importa arquivos**: todo conteúdo é carregado do catálogo interno. Arquivos de caso em `public/cases/` são **publicados junto com o app** — conteúdo privado ou protegido por direitos autorais deve ficar em `casos-privados/` (ignorada pelo Git) e só ser copiado para `public/cases/` em builds privados.
+
+---
+
+## 0. Catálogo de Casos (`catalog.json`)
+
+Arquivo em `public/cases/catalog.json`, carregado na abertura do app. Estrutura:
+
+```json
+{
+  "catalogVersion": "1.0",
+  "offices": [
+    {
+      "id": "albuquerque",
+      "city": "Albuquerque",
+      "state": "NM",
+      "fieldOffice": "FBI Albuquerque Field Office",
+      "difficulty": "iniciante",
+      "coordinates": [31, 61.8],
+      "cases": [
+        {
+          "id": "demo-relogio-parado",
+          "title": "O Relógio Parado da Rua Pendelton",
+          "caseNumber": "DEMO-01",
+          "status": "available",
+          "filePath": "cases/demo-relogio-parado.json"
+        }
+      ]
+    }
+  ]
+}
+```
+
+### 0.1 Raiz
+| Campo | Tipo | Obrigatório | Descrição |
+| --- | --- | --- | --- |
+| `catalogVersion` | `string` | Sim | Versão do formato do catálogo. Valor atual: `"1.0"`. |
+| `offices` | `FieldOffice[]` | Sim | Escritórios de campo exibidos no mapa dos EUA (mínimo 1). |
+
+### 0.2 `offices[]` (`FieldOffice`)
+| Campo | Tipo | Obrigatório | Descrição |
+| --- | --- | --- | --- |
+| `id` | `string` | Sim | Slug único do escritório (`^[a-z0-9-]+$`). |
+| `city` | `string` | Sim | Nome da cidade exibido ao jogador. |
+| `state` | `string` | Sim | Sigla USPS do estado com 2 letras maiúsculas (ex.: `"NM"`); o estado é destacado no mapa. |
+| `fieldOffice` | `string` | Sim | Nome do escritório de campo. |
+| `difficulty` | `"iniciante" \| "intermediario" \| "avancado"` | Sim | Dificuldade da região (define cor e selo do marcador). |
+| `coordinates` | `[number, number]` | Sim | Posição `[x, y]` em *normalized-100* (`0` a `100`) sobre o **mapa dos EUA embutido no app** (proporção `975 × 610`, projeção Albers USA; `x`: esquerda → direita, `y`: topo → base). |
+| `cases` | `CatalogCase[]` | Sim | Casos vinculados à cidade (pode ser vazio). |
+
+> **Como obter `coordinates`:** `npm run map:coords -- <latitude> <longitude>` (ex.: `npm run map:coords -- 35.0844 -106.6504`) imprime o par já normalizado.
+
+### 0.3 `offices[].cases[]` (`CatalogCase`)
+| Campo | Tipo | Obrigatório | Descrição |
+| --- | --- | --- | --- |
+| `id` | `string` | Sim | Deve ser **idêntico** a `meta.id` do arquivo do caso. Também é a chave do progresso salvo. Único em todo o catálogo. |
+| `title` | `string` | Sim | Título exibido na gaveta do dossiê (para casos não disponíveis, use um título neutro, sem spoilers). |
+| `caseNumber` | `string` | Sim | Código exibido (ex.: `"DEMO-01"`). |
+| `status` | `"available" \| "locked" \| "coming_soon"` | Sim | Estado do caso (ver tabela abaixo). |
+| `filePath` | `string` | Condicional | Caminho do arquivo do caso **relativo à raiz pública** (ex.: `"cases/demo-relogio-parado.json"`). **Obrigatório quando `status === "available"`.** |
+
+| `status` | Comportamento na interface |
+| --- | --- |
+| `available` | Jogável. O botão **"Abrir Inquérito"** carrega e valida `filePath`. |
+| `coming_soon` | Exibido como **ARQUIVO EM PREPARAÇÃO**. Não abre. |
+| `locked` | Exibido como **ARQUIVO SELADO**. Não abre. (No MVP é um estado manual do autor; não há lógica de desbloqueio.) |
+
+### 0.4 Regras de Validação do Catálogo
+1. `catalogVersion === "1.0"` e `offices` é um array com ao menos 1 item.
+2. `offices[].id` e `offices[].cases[].id` são slugs únicos em todo o catálogo.
+3. `city`, `fieldOffice`, `caseNumber` e `title` são strings não vazias; `state` tem 2 letras maiúsculas.
+4. `difficulty` e `status` pertencem aos valores permitidos.
+5. `coordinates` é um par `[x, y]` com `0 <= x <= 100` e `0 <= y <= 100`.
+6. Casos com `status: "available"` possuem `filePath` não vazio.
+7. Ao abrir um caso, o arquivo é validado pela Seção 3 e `meta.id` deve ser igual ao `id` declarado no catálogo.
+
+### 0.5 Progresso
+O catálogo é **somente leitura**. O progresso (em andamento / concluído + pontuação) é lido da sessão salva localmente para cada `cases[].id` (`CaseSession`: `started`, `visitedLocationIds`, `reportStage`, `finalScore`, `completedAt`).
 
 ---
 
@@ -180,7 +262,7 @@ Array de entradas públicas disponíveis na busca do Diretório. Pode haver mais
 
 ## 3. Regras de Validação e Integridade
 
-Ao importar um arquivo `.json`, a aplicação deve validar:
+Ao carregar o arquivo de um caso (via catálogo), a aplicação deve validar:
 1. `meta.schemaVersion === "1.0"`.
 2. Todos os campos obrigatórios existem e respeitam os tipos declarados.
 3. Em `locations`, cada chave `k` é igual a `locations[k].id`.

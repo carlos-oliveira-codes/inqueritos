@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "gen:us-map": "node scripts/build-us-map.mjs",
+    "map:coords": "node scripts/geo-to-map.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",
@@ -18,8 +20,11 @@
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^4.4.1",
+    "d3-geo": "^3.1.2",
     "tailwindcss": "^4.1.4",
+    "topojson-client": "^3.1.0",
     "typescript": "~5.8.3",
+    "us-atlas": "^3.0.1",
     "vite": "^6.3.2"
   }
 }

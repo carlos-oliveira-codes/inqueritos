@@ -16,6 +16,7 @@ import {
 import type { CasePackage, SolutionQuestion } from '../types/case';
 import type { CaseSession, ReportStage } from '../types/session';
 import { RichText } from '../components/RichText';
+import { computeScore, isQuestionCorrect } from '../services/scoring';
 
 interface ReportViewProps {
   caseData: CasePackage;
@@ -27,6 +28,7 @@ interface ReportViewProps {
   onCompleteReport: () => void;
   onOpenLocationReadOnly: (locationId: string) => void;
   onOpenReset: () => void;
+  onExitToOperations: () => void;
 }
 
 export const ReportView: React.FC<ReportViewProps> = ({
@@ -39,6 +41,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
   onCompleteReport,
   onOpenLocationReadOnly,
   onOpenReset,
+  onExitToOperations,
 }) => {
   const [confirmingStart, setConfirmingStart] = useState(false);
 
@@ -62,31 +65,8 @@ export const ReportView: React.FC<ReportViewProps> = ({
   const extraLeads = Math.max(0, leadsUsed - parLeads);
   const leadPenalty = extraLeads * extraLeadPenalty;
 
-  const isQuestionCorrect = (q: SolutionQuestion): boolean => {
-    if (q.type === 'single_choice') {
-      return Boolean(q.correctOptionId && session.answers[q.id] === q.correctOptionId);
-    }
-    return session.selfEvaluations[q.id] === true;
-  };
-
-  const scoreBreakdown = useMemo(() => {
-    let primaryPoints = 0;
-    let bonusPoints = 0;
-    for (const q of solution.questions) {
-      if (isQuestionCorrect(q)) {
-        if (q.tier === 'primary') primaryPoints += q.weight;
-        else bonusPoints += q.weight;
-      }
-    }
-    const questionPoints = primaryPoints + bonusPoints;
-    const finalScore = questionPoints - leadPenalty;
-    return {
-      primaryPoints,
-      bonusPoints,
-      questionPoints,
-      finalScore,
-    };
-  }, [solution.questions, session.answers, session.selfEvaluations, leadPenalty]);
+  const isCorrect = (q: SolutionQuestion): boolean => isQuestionCorrect(q, session);
+  const scoreBreakdown = useMemo(() => computeScore(caseData, session), [caseData, session]);
 
   const allPrimaryAnswered = primaryQuestions.every(
     (q) => (session.answers[q.id] ?? '').trim().length > 0
@@ -521,7 +501,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
             <div className="space-y-3.5">
               {solution.questions.map((q) => {
-                const correct = isQuestionCorrect(q);
+                const correct = isCorrect(q);
                 const selectedOptLabel =
                   q.type === 'single_choice'
                     ? q.options?.find((o) => o.id === session.answers[q.id])?.label
@@ -690,8 +670,16 @@ export const ReportView: React.FC<ReportViewProps> = ({
             </div>
           </section>
 
-          {/* Reset Action */}
-          <div className="flex justify-center pt-2">
+          {/* Ações finais */}
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onExitToOperations}
+              className="inline-flex items-center gap-2 bg-brass-500 px-5 py-3 text-sm font-semibold text-ink transition hover:bg-brass-400"
+            >
+              <Compass className="h-4 w-4" />
+              Voltar ao Mapa dos EUA
+            </button>
             <button
               type="button"
               onClick={onOpenReset}

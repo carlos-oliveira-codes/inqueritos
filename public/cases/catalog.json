@@ -1,0 +1,92 @@
+{
+  "catalogVersion": "1.0",
+  "offices": [
+    {
+      "id": "albuquerque",
+      "city": "Albuquerque",
+      "state": "NM",
+      "fieldOffice": "FBI Albuquerque Field Office",
+      "difficulty": "iniciante",
+      "coordinates": [31, 61.8],
+      "cases": [
+        {
+          "id": "demo-relogio-parado",
+          "title": "O Relógio Parado da Rua Pendelton",
+          "caseNumber": "DEMO-01",
+          "status": "available",
+          "filePath": "cases/demo-relogio-parado.json"
+        }
+      ]
+    },
+    {
+      "id": "boston",
+      "city": "Boston",
+      "state": "MA",
+      "fieldOffice": "FBI Boston Field Office",
+      "difficulty": "intermediario",
+      "coordinates": [93.2, 27.4],
+      "cases": [
+        {
+          "id": "boston-01",
+          "title": "Arquivo em preparação",
+          "caseNumber": "BOS-01",
+          "status": "coming_soon"
+        }
+      ]
+    },
+    {
+      "id": "chicago",
+      "city": "Chicago",
+      "state": "IL",
+      "fieldOffice": "FBI Chicago Field Office",
+      "difficulty": "intermediario",
+      "coordinates": [65.5, 37.1],
+      "cases": [
+        {
+          "id": "chicago-01",
+          "title": "Arquivo em preparação",
+          "caseNumber": "CHI-01",
+          "status": "coming_soon"
+        },
+        {
+          "id": "chicago-02",
+          "title": "Arquivo selado",
+          "caseNumber": "CHI-02",
+          "status": "locked"
+        }
+      ]
+    },
+    {
+      "id": "new-york",
+      "city": "Nova York",
+      "state": "NY",
+      "fieldOffice": "FBI New York Field Office",
+      "difficulty": "avancado",
+      "coordinates": [89.2, 35.4],
+      "cases": [
+        {
+          "id": "new-york-01",
+          "title": "Arquivo em preparação",
+          "caseNumber": "NYC-01",
+          "status": "coming_soon"
+        }
+      ]
+    },
+    {
+      "id": "los-angeles",
+      "city": "Los Angeles",
+      "state": "CA",
+      "fieldOffice": "FBI Los Angeles Field Office",
+      "difficulty": "avancado",
+      "coordinates": [8.9, 59.5],
+      "cases": [
+        {
+          "id": "los-angeles-01",
+          "title": "Arquivo em preparação",
+          "caseNumber": "LAX-01",
+          "status": "coming_soon"
+        }
+      ]
+    }
+  ]
+}
