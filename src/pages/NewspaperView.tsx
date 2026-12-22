@@ -1,8 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { Bookmark, CheckCircle2, ChevronDown, ChevronUp, Info } from 'lucide-react';
+import {
+  Bookmark,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Info,
+} from 'lucide-react';
 import type { CaseNewspaper, NewspaperArticle } from '../types/case';
 import type { CaseSession } from '../types/session';
-import { RichText } from '../components/RichText';
+import { Paper, Stamp } from '../components/paper';
+import { renderInline, splitParagraphs } from '../components/RichText';
 
 interface NewspaperViewProps {
   newspaper: CaseNewspaper;
@@ -32,25 +39,19 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
   const [selectedSection, setSelectedSection] = useState<string>('ALL');
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
-    // Expand articles automatically if the edition has 4 or fewer articles
     if (newspaper.articles.length <= 4) {
-      for (const a of newspaper.articles) {
-        initial[a.id] = true;
-      }
+      for (const a of newspaper.articles) initial[a.id] = true;
     } else if (newspaper.articles[0]) {
       initial[newspaper.articles[0].id] = true;
     }
     return initial;
   });
 
-  // Reset expanded map when newspaper changes (e.g. imported case)
   React.useEffect(() => {
     setSelectedSection('ALL');
     const next: Record<string, boolean> = {};
     if (newspaper.articles.length <= 4) {
-      for (const a of newspaper.articles) {
-        next[a.id] = true;
-      }
+      for (const a of newspaper.articles) next[a.id] = true;
     } else if (newspaper.articles[0]) {
       next[newspaper.articles[0].id] = true;
     }
@@ -72,195 +73,296 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
     return Array.from(map.entries());
   }, [newspaper.articles, selectedSection]);
 
+  const readCount = newspaper.articles.filter((a) =>
+    session.readArticleIds.includes(a.id)
+  ).length;
+  const starredCount = newspaper.articles.filter((a) =>
+    session.starredArticleIds.includes(a.id)
+  ).length;
+
   const toggleExpand = (id: string) => {
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   return (
-    <div className="space-y-6">
-      {/* Editorial Masthead */}
-      <header className="dossier-card rounded-2xl px-5 py-6 text-center sm:px-8 sm:py-8">
-        <div className="mx-auto max-w-2xl">
-          <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-brass-400">
-            Imprensa do Dia
+    <div className="space-y-5">
+      {/* Desk Utility Strip (above the physical broadsheet) */}
+      <div className="flex flex-col gap-3 border border-asphalt-700 bg-asphalt-900 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em]">
+          <span className="inline-flex items-center gap-1.5 text-steel-400">
+            <Info className="h-3.5 w-3.5" />
+            Leitura livre — não conta como pista
+          </span>
+          <span className="hidden text-asphalt-600 sm:inline">|</span>
+          <span className="text-parchment-300">
+            Lidos: <strong className="text-parchment-50">{readCount}/{newspaper.articles.length}</strong>
+          </span>
+          {starredCount > 0 && (
+            <>
+              <span className="text-asphalt-600">·</span>
+              <span className="text-brass-300">
+                Relevantes: <strong>{starredCount}</strong>
+              </span>
+            </>
+          )}
+        </div>
+
+        {/* Section Filter Buttons (when multiple sections exist) */}
+        {sections.length > 1 && (
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSelectedSection('ALL')}
+              className={`cursor-pointer border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] transition ${
+                selectedSection === 'ALL'
+                  ? 'border-brass-500/70 bg-brass-500/15 text-brass-300'
+                  : 'border-asphalt-600 bg-asphalt-850 text-parchment-300 hover:text-parchment-50'
+              }`}
+            >
+              Todas ({newspaper.articles.length})
+            </button>
+            {sections.map((sec) => {
+              const count = newspaper.articles.filter((a) => a.section === sec).length;
+              const active = selectedSection === sec;
+              return (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => setSelectedSection(sec)}
+                  className={`cursor-pointer border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] transition ${
+                    active
+                      ? 'border-brass-500/70 bg-brass-500/15 text-brass-300'
+                      : 'border-asphalt-600 bg-asphalt-850 text-parchment-300 hover:text-parchment-50'
+                  }`}
+                >
+                  {sec} ({count})
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Physical Broadsheet / Press Clipping on the Dark Desk */}
+      <Paper clip className="px-5 pb-10 pt-9 sm:px-10 sm:pb-12 sm:pt-11">
+        {/* Classic Broadsheet Masthead with Double Ink Rules */}
+        <header className="text-center">
+          <p className="font-serif text-xs uppercase tracking-[0.26em] text-ink-soft">
+            Edição Impressa · Recorte de Arquivo
           </p>
-          <h2 className="mt-2 font-editorial text-3xl font-bold tracking-tight text-parchment-50 sm:text-5xl">
+
+          {/* Upper double rule */}
+          <div className="mt-2.5 border-t border-ink pt-[2px]">
+            <div className="border-t-2 border-ink" />
+          </div>
+
+          <h2 className="my-3.5 font-serif text-3xl font-bold uppercase tracking-[0.06em] text-ink sm:text-5xl">
             {newspaper.publicationName}
           </h2>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-y border-parchment-200/15 py-2.5 font-mono text-xs text-parchment-300">
-            <span>{newspaper.date}</span>
-            <span className="text-brass-500">•</span>
-            <span>{newspaper.edition}</span>
-          </div>
-          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-[11px] text-emerald-300">
-            <Info className="h-3.5 w-3.5" />
-            Ler o jornal é livre e não conta como pista seguida.
-          </p>
-        </div>
-      </header>
 
-      {/* Section Filter Tabs */}
-      {sections.length > 1 && (
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedSection('ALL')}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-              selectedSection === 'ALL'
-                ? 'border-brass-500/50 bg-brass-500/15 text-brass-300'
-                : 'border-parchment-200/12 bg-noir-900 text-parchment-300 hover:bg-noir-850'
-            }`}
-          >
-            Todas as Seções ({newspaper.articles.length})
-          </button>
-          {sections.map((sec) => {
-            const count = newspaper.articles.filter((a) => a.section === sec).length;
-            const active = selectedSection === sec;
+          {/* Lower double rule enclosing dateline */}
+          <div className="border-t-2 border-ink pt-[2px]">
+            <div className="border-t border-ink" />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
+            <span>{newspaper.date}</span>
+            <span className="font-semibold">{newspaper.edition}</span>
+            <span>
+              {newspaper.articles.length}{' '}
+              {newspaper.articles.length === 1 ? 'Matéria' : 'Matérias'}
+            </span>
+          </div>
+        </header>
+
+        {/* Sections & Articles */}
+        <div className="mt-7 space-y-9">
+          {groupedBySection.map(([sectionName, articles]) => {
+            const isSingleArticle = articles.length === 1;
+
             return (
-              <button
-                key={sec}
-                type="button"
-                onClick={() => setSelectedSection(sec)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                  active
-                    ? 'border-brass-500/50 bg-brass-500/15 text-brass-300'
-                    : 'border-parchment-200/12 bg-noir-900 text-parchment-300 hover:bg-noir-850'
-                }`}
-              >
-                {sec} ({count})
-              </button>
+              <section key={sectionName} className="space-y-5">
+                {/* Section Banner Rule */}
+                <div className="flex items-center gap-3">
+                  <span className="bg-ink px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-paper-sulfite">
+                    {sectionName}
+                  </span>
+                  <div className="h-[2px] flex-1 border-y border-ink/50" />
+                </div>
+
+                {/* Articles: 2-column grid for multi-article sections, or full broadsheet with 2-column body for single story */}
+                <div
+                  className={
+                    isSingleArticle
+                      ? 'space-y-6'
+                      : 'grid gap-x-8 gap-y-8 lg:grid-cols-2 lg:divide-x lg:divide-ink/20'
+                  }
+                >
+                  {articles.map((article, idx) => {
+                    const isExpanded = Boolean(expandedIds[article.id]);
+                    const isRead = session.readArticleIds.includes(article.id);
+                    const isStarred = session.starredArticleIds.includes(article.id);
+                    const paragraphs = splitParagraphs(article.body);
+
+                    return (
+                      <article
+                        key={article.id}
+                        className={`relative transition ${
+                          !isSingleArticle && idx % 2 === 1 ? 'lg:pl-8' : ''
+                        } ${
+                          isStarred
+                            ? 'border-l-4 border-tape bg-tape/10 py-3 pl-4 pr-2'
+                            : 'border-b border-ink/20 pb-6 last:border-b-0'
+                        }`}
+                      >
+                        {/* Top Stamps & Collapse Toggle */}
+                        <div className="flex items-start justify-between gap-3">
+                          <button
+                            type="button"
+                            onClick={() => toggleExpand(article.id)}
+                            className="flex-1 cursor-pointer text-left focus:outline-none"
+                          >
+                            <h3
+                              className={`font-serif font-bold leading-[1.16] text-ink ${
+                                isSingleArticle
+                                  ? 'text-2xl sm:text-3xl'
+                                  : 'text-xl sm:text-2xl'
+                              }`}
+                            >
+                              {article.headline}
+                            </h3>
+
+                            {article.subheadline && (
+                              <p className="mt-2 font-serif text-[1.02rem] italic leading-snug text-ink-soft">
+                                {article.subheadline}
+                              </p>
+                            )}
+
+                            {article.byline && (
+                              <p className="mt-2.5 flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-soft">
+                                <span className="inline-block h-px w-5 bg-ink/50" />
+                                {article.byline}
+                              </p>
+                            )}
+                          </button>
+
+                          {/* Physical Stamps & Expand Control */}
+                          <div className="flex shrink-0 flex-col items-end gap-1.5">
+                            <div className="flex flex-wrap items-center justify-end gap-1.5">
+                              {isRead && (
+                                <Stamp
+                                  tone="steel"
+                                  rotate={-4}
+                                  className="!px-2 !py-0.5 !text-[10px]"
+                                >
+                                  Lido
+                                </Stamp>
+                              )}
+                              {isStarred && (
+                                <Stamp
+                                  tone="red"
+                                  rotate={3}
+                                  className="!px-2 !py-0.5 !text-[10px]"
+                                >
+                                  Relevante
+                                </Stamp>
+                              )}
+                            </div>
+
+                            {newspaper.articles.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => toggleExpand(article.id)}
+                                className="cursor-pointer border border-ink/30 bg-paper-sulfite/70 p-1 text-ink-soft transition hover:border-ink hover:text-ink"
+                                aria-label={
+                                  isExpanded ? 'Recolher matéria' : 'Expandir matéria'
+                                }
+                              >
+                                {isExpanded ? (
+                                  <ChevronUp className="h-3.5 w-3.5" />
+                                ) : (
+                                  <ChevronDown className="h-3.5 w-3.5" />
+                                )}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Article Body in Readable Newsprint Serif (2 columns on desktop for single-story feature) */}
+                        {isExpanded && (
+                          <div className="mt-4 border-t border-ink/25 pt-4">
+                            <div
+                              className={`space-y-3.5 font-serif text-[1.04rem] leading-[1.78] text-ink ${
+                                isSingleArticle
+                                  ? 'md:columns-2 md:gap-8 md:[column-rule:1px_solid_rgba(26,27,30,0.22)]'
+                                  : ''
+                              }`}
+                            >
+                              {paragraphs.map((paragraph, pIdx) => (
+                                <p
+                                  key={pIdx}
+                                  className={`whitespace-pre-line ${
+                                    pIdx === 0
+                                      ? 'first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:font-serif first-letter:text-4xl first-letter:font-bold first-letter:leading-[0.82] first-letter:text-ink'
+                                      : ''
+                                  }`}
+                                >
+                                  {renderInline(paragraph, 'ink')}
+                                </p>
+                              ))}
+                            </div>
+
+                            {/* Tactile Physical Markings / Stamp Controls */}
+                            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-dashed border-ink/30 pt-3.5">
+                              <button
+                                type="button"
+                                onClick={() => onToggleReadArticle(article.id)}
+                                aria-pressed={isRead}
+                                className={`inline-flex cursor-pointer items-center gap-1.5 border px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] transition ${
+                                  isRead
+                                    ? 'border-steel bg-steel text-paper-sulfite'
+                                    : 'border-ink/40 bg-transparent text-ink hover:border-ink hover:bg-ink/5'
+                                }`}
+                              >
+                                <Check className="h-3.5 w-3.5" />
+                                {isRead ? 'Carimbado: Lido' : 'Carimbar como Lido'}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => onToggleStarArticle(article.id)}
+                                aria-pressed={isStarred}
+                                className={`inline-flex cursor-pointer items-center gap-1.5 border px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] transition ${
+                                  isStarred
+                                    ? 'border-stamp bg-stamp text-paper-sulfite'
+                                    : 'border-ink/40 bg-transparent text-ink hover:border-stamp hover:text-stamp'
+                                }`}
+                              >
+                                <Bookmark
+                                  className={`h-3.5 w-3.5 ${
+                                    isStarred ? 'fill-current' : ''
+                                  }`}
+                                />
+                                {isStarred ? 'Marcado: Relevante' : 'Marcar como Relevante'}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
             );
           })}
         </div>
-      )}
 
-      {/* Articles grouped by Section */}
-      <div className="space-y-8">
-        {groupedBySection.map(([sectionName, articles]) => (
-          <section key={sectionName} className="space-y-4">
-            <div className="flex items-center gap-3">
-              <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-brass-400">
-                Seção: {sectionName}
-              </h3>
-              <div className="h-px flex-1 bg-parchment-200/12" />
-            </div>
-
-            <div className="space-y-4">
-              {articles.map((article) => {
-                const isExpanded = Boolean(expandedIds[article.id]);
-                const isRead = session.readArticleIds.includes(article.id);
-                const isStarred = session.starredArticleIds.includes(article.id);
-
-                return (
-                  <article
-                    key={article.id}
-                    className={`dossier-card overflow-hidden rounded-2xl transition ${
-                      isStarred ? 'border-brass-500/40' : ''
-                    }`}
-                  >
-                    {/* Article Header */}
-                    <div className="p-5 sm:p-7">
-                      <div className="flex items-start justify-between gap-3">
-                        <button
-                          type="button"
-                          onClick={() => toggleExpand(article.id)}
-                          className="flex-1 text-left"
-                        >
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded border border-parchment-200/15 bg-noir-950/70 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-parchment-300">
-                              {article.section}
-                            </span>
-                            {isRead && (
-                              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-emerald-400">
-                                <CheckCircle2 className="h-3 w-3" />
-                                Lido
-                              </span>
-                            )}
-                            {isStarred && (
-                              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-brass-300">
-                                <Bookmark className="h-3 w-3 fill-brass-400" />
-                                Relevante
-                              </span>
-                            )}
-                          </div>
-
-                          <h4 className="mt-2.5 font-editorial text-xl font-bold leading-snug text-parchment-50 sm:text-2xl">
-                            {article.headline}
-                          </h4>
-
-                          {article.subheadline && (
-                            <p className="mt-1.5 font-editorial text-base italic text-parchment-300">
-                              {article.subheadline}
-                            </p>
-                          )}
-
-                          {article.byline && (
-                            <p className="mt-2 font-mono text-[11px] uppercase tracking-wider text-parchment-400">
-                              {article.byline}
-                            </p>
-                          )}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => toggleExpand(article.id)}
-                          className="shrink-0 rounded-lg border border-parchment-200/10 bg-noir-850 p-2 text-parchment-300 transition hover:bg-noir-800 hover:text-parchment-50"
-                          aria-label={isExpanded ? 'Recolher artigo' : 'Expandir artigo'}
-                        >
-                          {isExpanded ? (
-                            <ChevronUp className="h-4 w-4" />
-                          ) : (
-                            <ChevronDown className="h-4 w-4" />
-                          )}
-                        </button>
-                      </div>
-
-                      {isExpanded && (
-                        <div className="mt-5 border-t border-parchment-200/10 pt-5">
-                          <div className="mx-auto max-w-prose">
-                            <RichText text={article.body} />
-                          </div>
-
-                          {/* Article actions */}
-                          <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-parchment-200/10 pt-4">
-                            <button
-                              type="button"
-                              onClick={() => onToggleReadArticle(article.id)}
-                              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                                isRead
-                                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                                  : 'border-parchment-200/15 bg-noir-850 text-parchment-300 hover:bg-noir-800'
-                              }`}
-                            >
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              {isRead ? 'Marcado como lido' : 'Marcar como lido'}
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => onToggleStarArticle(article.id)}
-                              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                                isStarred
-                                  ? 'border-brass-500/45 bg-brass-500/15 text-brass-300'
-                                  : 'border-parchment-200/15 bg-noir-850 text-parchment-300 hover:bg-noir-800'
-                              }`}
-                            >
-                              <Bookmark
-                                className={`h-3.5 w-3.5 ${isStarred ? 'fill-brass-400' : ''}`}
-                              />
-                              {isStarred ? 'Marcado como relevante' : 'Marcar como relevante'}
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        ))}
-      </div>
+        {/* Broadsheet Footer */}
+        <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t-2 border-double border-ink pt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-soft">
+          <span>{newspaper.publicationName}</span>
+          <span>Impresso e anexado ao inquérito</span>
+        </footer>
+      </Paper>
     </div>
   );
 };
