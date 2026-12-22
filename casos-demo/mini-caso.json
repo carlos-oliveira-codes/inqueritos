@@ -1,0 +1,184 @@
+{
+  "meta": {
+    "id": "demo-relogio-parado",
+    "schemaVersion": "1.0",
+    "title": "O Relógio Parado da Rua Pendelton",
+    "subtitle": "Um furto sem arrombamento em uma oficina fechada a chave",
+    "caseNumber": "DEMO-01",
+    "date": "1889-11-14",
+    "displayDate": "14 de Novembro de 1889",
+    "city": "Londres",
+    "difficulty": "iniciante",
+    "estimatedMinutes": 10,
+    "language": "pt-BR",
+    "author": "Equipe Sherlock Digital",
+    "briefing": "Na madrugada de 14 de novembro de 1889, o renomado relojoeiro Arthur Pendelton descobriu que um raro cronômetro marítimo de ouro desapareceu de seu cofre durante a noite.\n\nNão há sinais de arrombamento na porta nem no cofre. Arthur solicita sua ajuda discreta para identificar o responsável, descobrir o motivo do furto e entender como a combinação do cofre foi obtida.",
+    "startingLocationId": "12-WC",
+    "map": {
+      "imageUrl": "",
+      "coordinateSystem": "normalized-100",
+      "width": 1000,
+      "height": 700
+    },
+    "masterDetective": {
+      "name": "Sherlock Holmes",
+      "parLeads": 2,
+      "targetScore": 100,
+      "extraLeadPenalty": 5
+    }
+  },
+  "locations": {
+    "12-WC": {
+      "id": "12-WC",
+      "addressCode": "12 WC",
+      "name": "Oficina de Relojoaria Pendelton",
+      "district": "WC",
+      "type": "crime_scene",
+      "coordinates": [44, 48],
+      "countsAsLead": false,
+      "content": "Arthur Pendelton o recebe ainda agitado atrás do balcão. O cofre pesado está aberto sem qualquer arranhão.\n\n\"Fechei a oficina às 22h\", relata Arthur. \"Antes, apenas eu e meu ex-sócio, **Edward Vance (08 SW)**, sabíamos a combinação. Porém, ontem à tarde decidi trocá-la e anotei o novo segredo discretamente na contracapa do meu livro-caixa.\"\n\nAo examinar o livro-caixa sobre a bancada, você nota duas manchas recentes de **tinta azul-cobalto** perto da contracapa — uma tinta espessa e oleosa, típica de prensas gráficas. Arthur diz que nunca trabalha com tinta azul e acrescenta que seu jovem aprendiz, Thomas Reid, não compareceu ao serviço nesta manhã."
+    },
+    "27-EC": {
+      "id": "27-EC",
+      "addressCode": "27 EC",
+      "name": "Gráfica & Tipografia Blackwood",
+      "district": "EC",
+      "type": "business",
+      "coordinates": [68, 44],
+      "countsAsLead": true,
+      "content": "O cheiro de papel úmido e óleo domina a pequena tipografia. **Clara Blackwood**, a proprietária, reconhece imediatamente a descrição da tinta azul-cobalto.\n\n\"É uma tinta especial importada que uso exclusivamente para cartões e mapas náuticos\", explica ela. \"Ontem por volta das 18h, o rapaz que trabalha na relojoaria da 12 WC — **Thomas Reid** — veio buscar etiquetas encomendadas pelo patrão. Ele se ofereceu para ajudar a mover um rolo da prensa e sujou os dedos inteiros dessa tinta.\"\n\nClara abaixa a voz: \"Achei o rapaz muito nervoso. Antes de sair correndo, ele deixou escapar que precisava conseguir cinquenta libras antes da meia-noite para quitar uma dívida de jogo no Cais Leste.\""
+    },
+    "08-SW": {
+      "id": "08-SW",
+      "addressCode": "08 SW",
+      "name": "Residência de Edward Vance",
+      "district": "SW",
+      "type": "residence",
+      "coordinates": [32, 66],
+      "countsAsLead": true,
+      "content": "Edward Vance recebe você em sua sala de estar sem demonstrar surpresa com a visita. Embora tenha rompido a sociedade com Pendelton no ano passado, ele apresenta prontamente os canhotos numerados de um camarote na ópera de Covent Garden.\n\n\"Fiquei lá das 20h até 23h30 e depois jantei na companhia do Inspetor-Chefe Morales\", afirma Edward com tranquilidade. \"Se algo sumiu do cofre de Arthur, sugiro que olhe mais de perto para o aprendiz dele. Semana passada, Thomas veio me perguntar com insistência se Arthur ainda costumava anotar senhas no livro-caixa.\""
+    },
+    "51-EC": {
+      "id": "51-EC",
+      "addressCode": "51 EC",
+      "name": "Casa de Penhores Doca do Tâmisa",
+      "district": "EC",
+      "type": "business",
+      "coordinates": [82, 58],
+      "countsAsLead": true,
+      "content": "**Samuel Briggs**, o dono da casa de penhores próxima ao Cais Leste, inicialmente nega ter visto qualquer peça de ouro. Quando você menciona o incidente policial da noite passada, ele suspira e abre uma gaveta sob o balcão.\n\n\"Por volta das 23h40, um rapaz ofegante entrou aqui tentando penhorar um cronômetro marítimo de ouro por cinquenta libras em dinheiro vivo\", confessa Briggs. \"Os dedos dele ainda estavam manchados de tinta azul e ele se identificou apenas como 'T.R.'. Quando um guarda tocou o apito na esquina, o sujeito entrou em pânico, agarrou o relógio e fugiu pela viela, deixando para trás este estojo de veludo com o selo da Relojoaria Pendelton.\""
+    }
+  },
+  "directory": [
+    {
+      "id": "dir-pendelton",
+      "name": "Pendelton, Arthur — Oficina de Relojoaria",
+      "category": "business",
+      "description": "Relojoeiro especialista em cronômetros marítimos",
+      "district": "WC",
+      "addressCode": "12 WC",
+      "locationId": "12-WC",
+      "aliases": ["Arthur Pendelton", "Relojoaria", "Thomas Reid"]
+    },
+    {
+      "id": "dir-blackwood",
+      "name": "Blackwood, Clara — Gráfica & Tipografia",
+      "category": "business",
+      "description": "Impressão comercial, rótulos e mapas náuticos",
+      "district": "EC",
+      "addressCode": "27 EC",
+      "locationId": "27-EC",
+      "aliases": ["Gráfica Blackwood", "Tipografia", "Tinta", "Prensa"]
+    },
+    {
+      "id": "dir-vance",
+      "name": "Vance, Edward",
+      "category": "person",
+      "description": "Comerciante aposentado e antigo sócio da Relojoaria Pendelton",
+      "district": "SW",
+      "addressCode": "08 SW",
+      "locationId": "08-SW",
+      "aliases": ["Edward Vance", "Ex-sócio"]
+    },
+    {
+      "id": "dir-briggs",
+      "name": "Casa de Penhores Doca do Tâmisa",
+      "category": "business",
+      "description": "Empréstimos sobre joias e relógios — Prop. Samuel Briggs",
+      "district": "EC",
+      "addressCode": "51 EC",
+      "locationId": "51-EC",
+      "aliases": ["Samuel Briggs", "Penhores", "Cais Leste", "Doca"]
+    }
+  ],
+  "newspaper": {
+    "publicationName": "The London Chronicle",
+    "date": "14 de Novembro de 1889",
+    "edition": "Edição da Manhã — Nº 4.112",
+    "articles": [
+      {
+        "id": "art-cais-leste",
+        "section": "Cidade",
+        "headline": "Dívidas de Jogo Aterrorizam Jovens Aprendizes no Cais Leste",
+        "subheadline": "Vigias relatam movimentação suspeita perto de casas de penhores antes da meia-noite",
+        "byline": "Por M. Holloway",
+        "body": "Moradores próximos ao Cais Leste denunciaram o aumento de casas de apostas clandestinas que cobram dívidas de jovens aprendizes do comércio com prazo estrito até a meia-noite, sob ameaça de escândalo junto aos patrões.\n\nNa noite de ontem, por volta das 23h45, um guarda em ronda disparou o apito de alerta próximo à Casa de Penhores Doca do Tâmisa (51 EC) ao flagrar um rapaz fugindo em disparada pelas vielas em direção ao rio. Ninguém foi detido até o fechamento desta edição."
+      }
+    ]
+  },
+  "solution": {
+    "summary": "O furto foi cometido por Thomas Reid, aprendiz de Arthur Pendelton. Pressionado a pagar uma dívida de jogo de cinquenta libras no Cais Leste antes da meia-noite, Thomas sujou os dedos com tinta azul-cobalto na Gráfica Blackwood às 18h, descobriu a nova combinação do cofre consultando a contracapa do livro-caixa — onde deixou as manchas de tinta — e furtou o cronômetro marítimo após o fechamento. Às 23h40, tentou penhorar a peça na Casa de Penhores Doca do Tâmisa (51 EC), mas fugiu ao ouvir o apito policial, abandonando o estojo da relojoaria.",
+    "masterPath": [
+      {
+        "locationId": "27-EC",
+        "reason": "As manchas de tinta azul-cobalto no livro-caixa levaram diretamente à Gráfica Blackwood, revelando que Thomas Reid esteve lá e precisava de dinheiro urgente para uma dívida de jogo."
+      },
+      {
+        "locationId": "51-EC",
+        "reason": "A notícia do jornal sobre a fuga às 23h45 perto da Casa de Penhores Doca do Tâmisa confirmou a tentativa de penhor do cronômetro por Thomas Reid."
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-culpado",
+        "tier": "primary",
+        "prompt": "Quem furtou o cronômetro marítimo da Oficina de Relojoaria Pendelton?",
+        "weight": 60,
+        "type": "single_choice",
+        "options": [
+          { "id": "a", "label": "Edward Vance, o ex-sócio" },
+          { "id": "b", "label": "Thomas Reid, o aprendiz" },
+          { "id": "c", "label": "Clara Blackwood, da gráfica" },
+          { "id": "d", "label": "Samuel Briggs, da casa de penhores" }
+        ],
+        "correctOptionId": "b",
+        "expectedAnswer": "Thomas Reid, o aprendiz da relojoaria.",
+        "explanation": "Thomas sujou os dedos de tinta azul-cobalto na Gráfica Blackwood, deixou as manchas no livro-caixa e tentou penhorar o cronômetro na 51 EC usando as iniciais 'T.R.'."
+      },
+      {
+        "id": "q-motivo",
+        "tier": "primary",
+        "prompt": "Qual foi o motivo do furto?",
+        "weight": 40,
+        "type": "single_choice",
+        "options": [
+          { "id": "a", "label": "Vingança pelo fim da antiga sociedade comercial" },
+          { "id": "b", "label": "Pagar uma dívida de jogo no Cais Leste antes da meia-noite" },
+          { "id": "c", "label": "Encomenda de um colecionador estrangeiro" }
+        ],
+        "correctOptionId": "b",
+        "expectedAnswer": "Quitar uma dívida de jogo de cinquenta libras no Cais Leste antes da meia-noite.",
+        "explanation": "Tanto o depoimento de Clara Blackwood (27 EC) quanto o artigo do jornal confirmam o prazo da dívida de jogo no Cais Leste e o valor pedido na casa de penhores."
+      },
+      {
+        "id": "q-como",
+        "tier": "bonus",
+        "prompt": "Como o culpado descobriu a nova combinação do cofre?",
+        "weight": 20,
+        "type": "self_evaluated",
+        "expectedAnswer": "Consultou a anotação feita por Arthur Pendelton na contracapa do livro-caixa, deixando manchas de tinta azul-cobalto.",
+        "explanation": "Arthur havia anotado a nova combinação na contracapa do livro-caixa naquela mesma tarde; as manchas de tinta azul-cobalto da Gráfica Blackwood provaram que Thomas o manuseou."
+      }
+    ]
+  }
+}
