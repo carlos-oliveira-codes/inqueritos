@@ -58,11 +58,12 @@ Direção de arte em [docs/DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md). Mesa grafite +
   - [x] Limpar a Central de Operações (`OperationsScreen.tsx` / `UsMapBoard.tsx`): removida a tabela `Índice de Escritórios` e eliminada a largura fixa/rolagem horizontal (`min-w-[560px]`), escalando o SVG 100% dentro da tela mobile com marcadores/rótulos proporcionais sem sobreposição entre Boston e Nova York
   - [x] Implementar **Glossário Policial na primeira aparição** (`src/data/glossary.ts` + `src/components/GlossaryText.tsx`) para 13 termos investigativos e variações, integrado ao Briefing, aos 5 `docType` de documentos e ao Jornal com sublinhado pontilhado + `?` abrindo nota de rodapé diegética
   - [x] Implementar suporte completo a imagens: campos opcionais `newspaper.articles[].imageUrl` e `imageCaption` documentados e validados (`schemaVersion: "1.0"`), fotografias de imprensa P&B no `NewspaperView.tsx`, miniaturas estilizadas por `kind` (`foto`, `croqui`, `documento`, `objeto`) em `Attachments.tsx` e **Lightbox / Mesa de Inspeção** (`src/components/ImageLightbox.tsx`) com zoom (`+` / `-` / `Resetar`) e arraste
+  - [x] Conectar os 6 ativos visuais do Caso 1 (`public/assets/cases/abq-90-01/` → `abq-90-01-fumaca-vermelha.json`): mapa ilustrado de Albuquerque (`map-albuquerque.jpeg`, proporção 3:2 `1200×800`) sob a grade `A1–F6` do `MapView.tsx` com coordenadas dos 10 locais recalibradas por quadrante (`NW`, `NE`, `DT`, `SW`, `SE`), 2 fotografias jornalísticas no *Albuquerque Morning Tribune* (`news-patrulha-i40.jpeg` e `news-capsula-termica.jpeg`) e 3 evidências (`ev-01-croqui-banco.jpeg`, `ev-04-notas-calca.jpeg` e `v-06-album-14.jpeg`), todas resolvidas via `resolvePublicUrl` (`src/utils/assets.ts` / `import.meta.env.BASE_URL`)
   - [x] Converter a questão bônus `q-bonus-garza` de `abq-90-01-fumaca-vermelha.json` para `single_choice` (4 alternativas, 20 pts) e registrar em `docs/SPEC.md` que o padrão oficial de **INQUÉRITOS** é correção **100% objetiva**
 - [ ] Self-host das fontes (movido para a Fase 3 / PWA offline)
 
 ## Fase 3 — Mapa Avançado, Arte das Cidades e PWA Offline `⏳ Pendente`
-- [ ] Adicionar arte/mapas ilustrados das cidades (com suporte a `meta.map.imageUrl` customizado)
+- [ ] Expandir arte/mapas ilustrados para as demais cidades do catálogo (Albuquerque concluída com `map-albuquerque.jpeg`)
 - [ ] Implementar zoom fluido (*pinch-to-zoom*, scroll, botões `+`/`-`/resetar) e arraste (*pan*) no mapa da cidade
 - [ ] Configurar PWA (`vite-plugin-pwa`, `manifest.webmanifest`, ícones e cache offline dos assets e dos casos em `public/cases/`)
 

@@ -13,6 +13,7 @@ import { Paper, Stamp } from '../components/paper';
 import { splitParagraphs } from '../components/RichText';
 import { GlossaryInline } from '../components/GlossaryText';
 import { ImageLightbox, type LightboxImage } from '../components/ImageLightbox';
+import { resolvePublicUrl } from '../utils/assets';
 
 interface NewspaperViewProps {
   newspaper: CaseNewspaper;
@@ -210,9 +211,10 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
                     const isRead = session.readArticleIds.includes(article.id);
                     const isStarred = session.starredArticleIds.includes(article.id);
                     const paragraphs = splitParagraphs(article.body);
-                    const hasPhoto = Boolean(
-                      article.imageUrl && article.imageUrl.trim().length > 0
-                    );
+                    const resolvedPhotoUrl = article.imageUrl
+                      ? resolvePublicUrl(article.imageUrl)
+                      : '';
+                    const hasPhoto = resolvedPhotoUrl.length > 0;
 
                     return (
                       <article
@@ -299,13 +301,13 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
                         {isExpanded && (
                           <div className="mt-4 border-t border-ink/25 pt-4">
                             {/* Fotografia de Imprensa P&B (opcional, integrada à coluna e clicável) */}
-                            {hasPhoto && article.imageUrl && (
+                            {hasPhoto && (
                               <figure className="mb-5 border border-ink/60 bg-paper-kraft/35 p-2">
                                 <button
                                   type="button"
                                   onClick={() =>
                                     setInspectingPhoto({
-                                      src: article.imageUrl!,
+                                      src: resolvedPhotoUrl,
                                       label: article.headline,
                                       caption: article.imageCaption,
                                       badge: `${newspaper.publicationName.toUpperCase()} · ${article.section.toUpperCase()}`,
@@ -316,7 +318,7 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
                                   aria-label={`Ampliar fotografia da matéria: ${article.headline}`}
                                 >
                                   <img
-                                    src={article.imageUrl}
+                                    src={resolvedPhotoUrl}
                                     alt={article.imageCaption ?? article.headline}
                                     loading="lazy"
                                     className="max-h-72 w-full object-cover grayscale contrast-[1.28] brightness-[0.95] transition-transform duration-200 group-hover:scale-[1.02]"

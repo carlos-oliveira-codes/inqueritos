@@ -10,6 +10,7 @@ import {
 import type { CaseLocation, CasePackage } from '../types/case';
 import type { CaseSession } from '../types/session';
 import { LOCATION_TYPE_LABELS } from '../utils/text';
+import { resolvePublicUrl } from '../utils/assets';
 import { Paper, Stamp } from '../components/paper';
 
 interface MapViewProps {
@@ -36,7 +37,8 @@ export const MapView: React.FC<MapViewProps> = ({
 }) => {
   const { meta, locations, directory } = caseData;
   const { width, height, imageUrl } = meta.map;
-  const hasCustomImage = Boolean(imageUrl && imageUrl.trim().length > 0);
+  const resolvedMapImageUrl = imageUrl ? resolvePublicUrl(imageUrl) : '';
+  const hasCustomImage = resolvedMapImageUrl.length > 0;
 
   const [showDirectoryPins, setShowDirectoryPins] = useState(false);
   const [showTrail, setShowTrail] = useState(true);
@@ -182,9 +184,19 @@ export const MapView: React.FC<MapViewProps> = ({
         {/* Scrollable wrapper on very small screens so pins keep clean hit targets */}
         <div className="overflow-x-auto">
           <div
-            className="relative min-w-[520px] border border-asphalt-600 bg-[#15171c]"
+            className="relative min-w-[520px] overflow-hidden border border-asphalt-600 bg-[#15171c]"
             style={{ aspectRatio: `${width} / ${height}` }}
           >
+            {/* Native high-DPI map image beneath the SVG A1–F6 grid and pins */}
+            {hasCustomImage && (
+              <img
+                src={resolvedMapImageUrl}
+                alt={`Mapa ilustrado de ${meta.city}`}
+                decoding="async"
+                className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
+              />
+            )}
+
             {/* SVG Tactical Chart Layer (pointer-events-none so HTML pins never get blocked) */}
             <svg
               viewBox={`0 0 ${width} ${height}`}
@@ -242,20 +254,9 @@ export const MapView: React.FC<MapViewProps> = ({
                 </pattern>
               </defs>
 
-              {/* Base layer: either custom map imageUrl or dark matte archival chart */}
+              {/* Base layer: subtle veil over custom image, or dark matte archival chart */}
               {hasCustomImage ? (
-                <>
-                  <image
-                    href={imageUrl}
-                    x="0"
-                    y="0"
-                    width={width}
-                    height={height}
-                    preserveAspectRatio="xMidYMid slice"
-                  />
-                  {/* Slight dark veil to keep tactical grid, red string, and pins readable */}
-                  <rect width={width} height={height} fill="#121316" fillOpacity="0.28" />
-                </>
+                <rect width={width} height={height} fill="#121316" fillOpacity="0.08" />
               ) : (
                 <>
                   <rect width={width} height={height} fill="#16181e" />
@@ -304,7 +305,7 @@ export const MapView: React.FC<MapViewProps> = ({
               )}
 
               {/* Sector Grid Lines (A–F x 1–6) */}
-              <g stroke="#CFC9BA" strokeOpacity={hasCustomImage ? 0.24 : 0.14} strokeWidth="1">
+              <g stroke="#E9E4D8" strokeOpacity={hasCustomImage ? 0.28 : 0.14} strokeWidth="1">
                 {SECTOR_COLS.slice(1).map((col, idx) => {
                   const xPos = (idx + 1) * colWidth;
                   return <line key={`col-${col}`} x1={xPos} y1={0} x2={xPos} y2={height} />;
@@ -317,18 +318,22 @@ export const MapView: React.FC<MapViewProps> = ({
 
               {/* Subtle Sector Watermarks (A1..F6) in top-left of each cell */}
               <g
-                fill="#CFC9BA"
-                fillOpacity={hasCustomImage ? 0.34 : 0.16}
-                fontSize="10"
+                fill="#E9E4D8"
+                fillOpacity={hasCustomImage ? 0.58 : 0.16}
+                stroke={hasCustomImage ? '#121316' : 'none'}
+                strokeWidth={hasCustomImage ? 2.5 : 0}
+                strokeOpacity={0.7}
+                paintOrder="stroke"
+                fontSize="11"
                 fontFamily="'IBM Plex Mono', ui-monospace, monospace"
-                fontWeight="500"
+                fontWeight="600"
               >
                 {SECTOR_ROWS.map((row, rIdx) =>
                   SECTOR_COLS.map((col, cIdx) => (
                     <text
                       key={`${col}${row}`}
                       x={cIdx * colWidth + 10}
-                      y={rIdx * rowHeight + 18}
+                      y={rIdx * rowHeight + 19}
                     >
                       {col}
                       {row}
@@ -421,36 +426,38 @@ export const MapView: React.FC<MapViewProps> = ({
                 })}
               </g>
 
-              {/* Sober Architectural Compass Rose (top-right) */}
-              <g transform={`translate(${width - 54}, 58)`}>
-                <rect
-                  x="-30"
-                  y="-30"
-                  width="60"
-                  height="60"
-                  fill="#121316"
-                  fillOpacity="0.84"
-                  stroke="#454A54"
-                  strokeWidth="0.9"
-                />
-                <circle r="17" fill="none" stroke="#CFC9BA" strokeOpacity="0.28" strokeWidth="0.9" />
-                <line x1="0" y1="-21" x2="0" y2="21" stroke="#CFC9BA" strokeOpacity="0.35" strokeWidth="0.9" />
-                <line x1="-21" y1="0" x2="21" y2="0" stroke="#CFC9BA" strokeOpacity="0.35" strokeWidth="0.9" />
-                {/* Sharp North needle in stamp red */}
-                <polygon points="0,-19 4,-2 0,-5 -4,-2" fill="#B3261E" stroke="#E5645B" strokeWidth="0.6" />
-                <polygon points="0,19 3,3 0,6 -3,3" fill="#8B877B" />
-                <text
-                  x="0"
-                  y="-21"
-                  textAnchor="middle"
-                  fill="#F3EFE4"
-                  fontSize="8.5"
-                  fontWeight="700"
-                  fontFamily="'IBM Plex Mono', ui-monospace, monospace"
-                >
-                  N
-                </text>
-              </g>
+              {/* Sober Architectural Compass Rose (only on synthetic base chart so it doesn't cover illustrated map art) */}
+              {!hasCustomImage && (
+                <g transform={`translate(${width - 54}, 58)`}>
+                  <rect
+                    x="-30"
+                    y="-30"
+                    width="60"
+                    height="60"
+                    fill="#121316"
+                    fillOpacity="0.84"
+                    stroke="#454A54"
+                    strokeWidth="0.9"
+                  />
+                  <circle r="17" fill="none" stroke="#CFC9BA" strokeOpacity="0.28" strokeWidth="0.9" />
+                  <line x1="0" y1="-21" x2="0" y2="21" stroke="#CFC9BA" strokeOpacity="0.35" strokeWidth="0.9" />
+                  <line x1="-21" y1="0" x2="21" y2="0" stroke="#CFC9BA" strokeOpacity="0.35" strokeWidth="0.9" />
+                  {/* Sharp North needle in stamp red */}
+                  <polygon points="0,-19 4,-2 0,-5 -4,-2" fill="#B3261E" stroke="#E5645B" strokeWidth="0.6" />
+                  <polygon points="0,19 3,3 0,6 -3,3" fill="#8B877B" />
+                  <text
+                    x="0"
+                    y="-21"
+                    textAnchor="middle"
+                    fill="#F3EFE4"
+                    fontSize="8.5"
+                    fontWeight="700"
+                    fontFamily="'IBM Plex Mono', ui-monospace, monospace"
+                  >
+                    N
+                  </text>
+                </g>
+              )}
 
               {/* Graphic Scale Bar & Cartouche (bottom-left) */}
               <g transform={`translate(26, ${height - 46})`}>

@@ -15,10 +15,10 @@
     "briefing": "Na manhã de 27 de agosto de 1990, entre 11h30 e 11h50, um homem mascarado e armado com uma pistola semiautomática preta invadiu a agência do First Mesa National Bank, na Central Avenue SW, em Albuquerque.\n\nO assaltante saltou o balcão dos caixas, deslocou a câmera de vigilância com a própria arma e exigiu o conteúdo das gavetas, perguntando agressivamente se havia 'bombas de tinta' entre as notas. Na fuga a pé rumo ao estacionamento vizinho, um pacote térmico de segurança detonou dentro da bolsa, deixando um rastro de fumaça vermelha.\n\nDez dias após o crime, o inquérito reúne relatos divergentes de testemunhas, dinheiro manchado apreendido num matagal na zona noroeste, um ex-técnico de manutenção demitido recentemente pelo banco e um andarilho detido na madrugada de ontem tentando pegar carona na rodovia I-40. Sua tarefa é cruzar os autos, eliminar falsos suspeitos e fechar a autoria com o menor número possível de diligências.",
     "startingLocationId": "01-SW",
     "map": {
-      "imageUrl": "",
+      "imageUrl": "assets/cases/abq-90-01/map-albuquerque.jpeg",
       "coordinateSystem": "normalized-100",
-      "width": 1000,
-      "height": 700
+      "width": 1200,
+      "height": 800
     },
     "masterDetective": {
       "name": "Agente Especial Velez (FBI)",
@@ -35,8 +35,8 @@
       "district": "SW",
       "type": "crime_scene",
       "coordinates": [
-        24,
-        68
+        26,
+        65
       ],
       "countsAsLead": false,
       "docType": "boletim",
@@ -46,7 +46,8 @@
           "id": "att-01-croqui",
           "kind": "croqui",
           "label": "Planta do saguão e rota de fuga",
-          "caption": "Indica salto no caixa 1, câmera deslocada à direita e ponto da detonação da cápsula a 30m da entrada."
+          "caption": "Indica salto no caixa 1, câmera deslocada à direita e ponto da detonação da cápsula a 30m da entrada.",
+          "imageUrl": "assets/cases/abq-90-01/ev-01-croqui-banco.jpeg"
         },
         {
           "id": "att-01-auditoria",
@@ -63,7 +64,7 @@
       "district": "SW",
       "type": "institution",
       "coordinates": [
-        34,
+        32,
         76
       ],
       "countsAsLead": true,
@@ -85,8 +86,8 @@
       "district": "DT",
       "type": "institution",
       "coordinates": [
-        50,
-        50
+        37,
+        58
       ],
       "countsAsLead": true,
       "docType": "laudo_pericial",
@@ -107,24 +108,19 @@
       "district": "NW",
       "type": "business",
       "coordinates": [
-        26,
-        26
+        27,
+        29
       ],
       "countsAsLead": true,
       "docType": "relatorio_campo",
       "content": "RELATÓRIO DE PATRULHA E VARREDURA — ÁREA DE MATA PRÓXIMA AO SANDIA OAKS (27/08/1990, 23h25).\n\nGuarnição em ronda avistou um **Oldsmobile 98 ano 1982** estacionado em rua sem saída rente à trilha da 34th Street. Ao entrar na mata com lanternas, os policiais encontraram um homem parado na clareira — identificado como **Marcus Cole** (morador da zona noroeste, ver **05 NW**) — que levantou as mãos imediatamente e afirmou estar aguardando um conhecido chamado **'Dale'** voltar com US$ 10 para pagar uma carona.\n\nA cerca de 40 metros mata adentro, na direção em que Cole afirmou que o conhecido havia seguido, a equipe localizou um **acampamento improvisado abandonado** contendo US$ 2.140,00 em notas encharcadas de tinta vermelha, uma sacola de lona chamuscada por dentro e uma **calça folgada de tecido xadrez preto e branco** jogada sob galhos secos.\n\nO segundo indivíduo não foi localizado na escuridão. Marcus Cole cooperou integralmente, autorizou revista no veículo (onde nada ilícito ou manchado foi encontrado) e foi liberado após prestar qualificação inicial.",
       "attachments": [
         {
-          "id": "att-04-calca",
-          "kind": "objeto",
-          "label": "Evidência #E-07 — Calça xadrez descartada",
-          "caption": "Tecido leve com elástico nos tornozelos e respingos de corante vermelho próximo ao bolso esquerdo."
-        },
-        {
-          "id": "att-04-notas",
+          "id": "att-04-notas-calca",
           "kind": "foto",
-          "label": "Apreensão de numerário manchado",
-          "caption": "Maços carbonizados nas bordas encontrados a 40m de onde Marcus Cole aguardava."
+          "label": "Evidência #E-07 — Notas manchadas e calça xadrez",
+          "caption": "Maços com bordas carbonizadas e calça xadrez com respingos de corante vermelho próximo ao bolso esquerdo, apreendidos a 40m de onde Marcus Cole aguardava.",
+          "imageUrl": "assets/cases/abq-90-01/ev-04-notas-calca.jpeg"
         }
       ]
     },
@@ -135,8 +131,8 @@
       "district": "NW",
       "type": "residence",
       "coordinates": [
-        40,
-        20
+        45,
+        21
       ],
       "countsAsLead": true,
       "docType": "depoimento",
@@ -158,7 +154,7 @@
       "type": "business",
       "coordinates": [
         16,
-        54
+        69
       ],
       "countsAsLead": true,
       "docType": "depoimento",
@@ -168,7 +164,8 @@
           "id": "att-06-album",
           "kind": "foto",
           "label": "Termo de Reconhecimento — Álbum #14",
-          "caption": "Identificação positiva da foto nº 4 (Dale Vance) pelo atendente da Starlight Diner."
+          "caption": "Identificação positiva da foto nº 4 (Dale Vance) pelo atendente da Starlight Diner.",
+          "imageUrl": "assets/cases/abq-90-01/v-06-album-14.jpeg"
         }
       ]
     },
@@ -179,8 +176,8 @@
       "district": "DT",
       "type": "institution",
       "coordinates": [
-        56,
-        38
+        43,
+        69
       ],
       "countsAsLead": true,
       "docType": "registro_digital",
@@ -201,8 +198,8 @@
       "district": "NE",
       "type": "business",
       "coordinates": [
-        82,
-        24
+        78,
+        26
       ],
       "countsAsLead": true,
       "docType": "registro_digital",
@@ -223,8 +220,8 @@
       "district": "SE",
       "type": "institution",
       "coordinates": [
-        72,
-        72
+        77,
+        69
       ],
       "countsAsLead": true,
       "docType": "depoimento",
@@ -245,8 +242,8 @@
       "district": "NW",
       "type": "informant",
       "coordinates": [
-        38,
-        36
+        39,
+        42
       ],
       "countsAsLead": true,
       "docType": "relatorio_campo",
@@ -426,6 +423,8 @@
         "headline": "Patrulhas intensificam abordagens na saída da I-40 após onda de furtos",
         "subheadline": "Xerife do Condado de Bernalillo monitora acampamentos próximos à NW 13th Street",
         "byline": "Por Elena Ortiz",
+        "imageUrl": "assets/cases/abq-90-01/news-patrulha-i40.jpeg",
+        "imageCaption": "Viatura do gabinete do xerife de Bernalillo durante patrulha noturna no acostamento próximo ao acesso da rodovia I-40.",
         "body": "Equipes do gabinete do xerife ampliaram nesta semana o policiamento preventivo nos acessos da rodovia interestadual I-40 e nas áreas de mata próximas ao antigo terreno da Pizza Palace, na NW 13th Street.\n\nSegundo porta-voz do condado, dezenas de viajantes em trânsito montaram barracas improvisadas na região durante o fim do verão, e o abrigo da Igreja St. Jude registrou recorde na procura por roupas e calçados doados nos últimos quinze dias. Na noite de ontem, um suspeito que tentava pegar carona rumo ao sul foi detido para averiguação e encaminhado à Delegacia Central."
       },
       {
@@ -434,6 +433,8 @@
         "headline": "Bancos do Novo México adotam nova geração de cápsulas térmicas de segurança",
         "subheadline": "Dispositivos disparam fumaça vermelha a 200 °C segundos após deixarem a agência",
         "byline": "Por David Mercer",
+        "imageUrl": "assets/cases/abq-90-01/news-capsula-termica.jpeg",
+        "imageCaption": "Demonstração técnica da cápsula térmica de segurança ocultada no interior de um maço de notas de US$ 20.",
         "body": "Agências filiadas ao FDIC em Albuquerque passaram a substituir antigos pacotes de tinta líquida por cápsulas pirotécnicas compactas do lote MAAQ-90, ocultadas em maços de notas de menor valor.\n\nAcionado por um transmissor instalado na porta principal da agência, o dispositivo gera fumaça vermelha densa em menos de quinze segundos após o assaltante cruzar o estacionamento. Especialistas em segurança bancária alertam que o composto atinge cerca de 200 graus Celsius durante a queima, manchando permanentemente tecidos e causando queimaduras imediatas na pele caso alguém tente retirar as cédulas da bolsa sem proteção."
       },
       {

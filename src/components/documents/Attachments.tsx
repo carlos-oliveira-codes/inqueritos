@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Camera, FileText, Map as MapIcon, Package, ZoomIn } from 'lucide-react';
 import type { AttachmentKind, LocationAttachment } from '../../types/case';
+import { resolvePublicUrl } from '../../utils/assets';
 import { ImageLightbox, type LightboxImage } from '../ImageLightbox';
 
 const KIND_META: Record<
@@ -37,12 +38,13 @@ export const Attachments: React.FC<{ attachments?: LocationAttachment[] }> = ({
         {attachments.map((att, index) => {
           const { label, frameTag, Icon } = KIND_META[att.kind];
           const evidCode = `EVID. ${String(index + 1).padStart(2, '0')}`;
-          const hasImage = Boolean(att.imageUrl && att.imageUrl.trim().length > 0);
+          const resolvedImageUrl = att.imageUrl ? resolvePublicUrl(att.imageUrl) : '';
+          const hasImage = resolvedImageUrl.length > 0;
 
           const openLightbox = () => {
-            if (!hasImage || !att.imageUrl) return;
+            if (!hasImage) return;
             setInspecting({
-              src: att.imageUrl,
+              src: resolvedImageUrl,
               label: att.label,
               caption: att.caption,
               badge: `${evidCode} · ${label.toUpperCase()}`,
@@ -66,7 +68,7 @@ export const Attachments: React.FC<{ attachments?: LocationAttachment[] }> = ({
                 </span>
               </div>
 
-              {hasImage && att.imageUrl ? (
+              {hasImage ? (
                 <button
                   type="button"
                   onClick={openLightbox}
@@ -83,7 +85,7 @@ export const Attachments: React.FC<{ attachments?: LocationAttachment[] }> = ({
                         style={{ transform: 'rotate(-2deg)' }}
                       />
                       <img
-                        src={att.imageUrl}
+                        src={resolvedImageUrl}
                         alt={att.label}
                         loading="lazy"
                         className="h-40 w-full object-cover contrast-105 transition-transform duration-200 group-hover:scale-[1.02]"
@@ -101,7 +103,7 @@ export const Attachments: React.FC<{ attachments?: LocationAttachment[] }> = ({
                       }}
                     >
                       <img
-                        src={att.imageUrl}
+                        src={resolvedImageUrl}
                         alt={att.label}
                         loading="lazy"
                         className="h-40 w-full object-cover opacity-95 transition-transform duration-200 group-hover:scale-[1.02]"
@@ -115,7 +117,7 @@ export const Attachments: React.FC<{ attachments?: LocationAttachment[] }> = ({
                   {att.kind === 'documento' && (
                     <div className="relative border border-ink/60 bg-paper-sulfite p-1.5 shadow-[2px_2px_0_rgba(26,27,30,0.35)]">
                       <img
-                        src={att.imageUrl}
+                        src={resolvedImageUrl}
                         alt={att.label}
                         loading="lazy"
                         className="h-40 w-full object-cover grayscale-[0.35] contrast-115 transition-transform duration-200 group-hover:scale-[1.02]"
@@ -129,7 +131,7 @@ export const Attachments: React.FC<{ attachments?: LocationAttachment[] }> = ({
                   {att.kind === 'objeto' && (
                     <div className="relative border-2 border-ink bg-asphalt-900 p-1 shadow-[0_2px_0_rgba(0,0,0,0.45)]">
                       <img
-                        src={att.imageUrl}
+                        src={resolvedImageUrl}
                         alt={att.label}
                         loading="lazy"
                         className="h-40 w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"

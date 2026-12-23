@@ -154,17 +154,17 @@ export const BriefingView: React.FC<BriefingViewProps> = ({
       </section>
 
       {/* ============ Área Inferior: Registro de Diligências + Bloco Pautado ============ */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Linha do Tempo de Visitas (folha de controle de diligências) */}
-        <Paper variant="sulfite" className="flex flex-col px-5 py-5 sm:px-6">
-          <div className="flex items-start justify-between gap-2 border-b-2 border-ink pb-3">
-            <div>
+        <Paper variant="sulfite" className="flex min-w-0 flex-col px-5 py-5 sm:px-6">
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b-2 border-ink pb-3">
+            <div className="min-w-0">
               <p className="form-label">Registro de Campo</p>
               <h3 className="mt-0.5 font-display text-xl font-bold uppercase tracking-wide text-ink">
                 Linha do Tempo de Visitas
               </h3>
             </div>
-            <span className="border border-ink bg-paper-kraft px-2 py-1 font-mono text-[11px] font-semibold uppercase text-ink">
+            <span className="shrink-0 border border-ink bg-paper-kraft px-2 py-1 font-mono text-[11px] font-semibold uppercase text-ink">
               {leadsUsed} {leadsUsed === 1 ? 'diligência' : 'diligências'}
             </span>
           </div>
@@ -188,11 +188,11 @@ export const BriefingView: React.FC<BriefingViewProps> = ({
                 const hasNote = Boolean(session.notesByLocation[locId]?.trim());
 
                 return (
-                  <li key={locId}>
+                  <li key={locId} className="min-w-0">
                     <button
                       type="button"
                       onClick={() => onRequestVisitLocation(locId)}
-                      className="group flex w-full cursor-pointer items-start gap-3 py-3 text-left transition hover:bg-paper-kraft/40"
+                      className="group flex w-full min-w-0 cursor-pointer items-start gap-3 py-3 text-left transition hover:bg-paper-kraft/40"
                     >
                       <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center border border-ink bg-paper-kraft font-mono text-[11px] font-bold text-ink">
                         {String(index + 1).padStart(2, '0')}
@@ -200,25 +200,25 @@ export const BriefingView: React.FC<BriefingViewProps> = ({
 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
-                          <span className="bg-ink px-1.5 py-0.5 font-semibold text-paper-sulfite">
+                          <span className="shrink-0 bg-ink px-1.5 py-0.5 font-semibold text-paper-sulfite">
                             {loc.addressCode}
                           </span>
-                          <span className="text-ink-soft">
+                          <span className="break-words text-ink-soft">
                             {LOCATION_TYPE_LABELS[loc.type]}
                           </span>
                           {!loc.countsAsLead && (
-                            <span className="border border-steel px-1.5 py-0.2 text-[10px] font-semibold uppercase text-steel">
+                            <span className="shrink-0 border border-steel px-1.5 py-0.2 text-[10px] font-semibold uppercase text-steel">
                               Inicial
                             </span>
                           )}
                         </div>
 
-                        <p className="mt-1 truncate text-sm font-semibold text-ink group-hover:underline">
+                        <p className="mt-1 break-words text-sm font-semibold text-ink group-hover:underline">
                           {loc.name}
                         </p>
 
                         {hasNote && (
-                          <p className="mt-1 line-clamp-1 font-mono text-[11px] italic text-ink-soft">
+                          <p className="mt-1 line-clamp-1 break-words font-mono text-[11px] italic text-ink-soft">
                             Nota: {session.notesByLocation[locId]}
                           </p>
                         )}
@@ -236,22 +236,22 @@ export const BriefingView: React.FC<BriefingViewProps> = ({
         </Paper>
 
         {/* Caderno do Investigador (bloco pautado de anotações de campo) */}
-        <Paper variant="sulfite" className="flex flex-col overflow-hidden">
+        <Paper variant="sulfite" className="flex min-w-0 flex-col overflow-hidden">
           {/* Lombada / cabeçalho kraft do bloco */}
-          <div className="flex items-center justify-between gap-2 border-b-2 border-ink bg-paper-kraft px-5 py-3.5 sm:px-6">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink bg-paper-kraft px-5 py-3.5 sm:px-6">
+            <div className="min-w-0">
               <p className="form-label">Anotações de Campo</p>
               <h3 className="mt-0.5 flex items-center gap-2 font-display text-xl font-bold uppercase tracking-wide text-ink">
-                <NotebookPen className="h-4.5 w-4.5 text-ink" />
-                Caderno do Investigador
+                <NotebookPen className="h-4.5 w-4.5 shrink-0 text-ink" />
+                <span className="break-words">Caderno do Investigador</span>
               </h3>
             </div>
-            <span className="border border-steel/60 bg-paper-sulfite/70 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-steel">
+            <span className="shrink-0 border border-steel/60 bg-paper-sulfite/70 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-steel">
               Salvo auto
             </span>
           </div>
 
-          <div className="flex flex-1 flex-col p-4 sm:p-5">
+          <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
             <textarea
               value={session.generalNotes}
               onChange={(e) => onUpdateGeneralNotes(e.target.value)}
@@ -262,11 +262,11 @@ export const BriefingView: React.FC<BriefingViewProps> = ({
             />
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-paper-rule pt-3 font-mono text-[11px] text-ink-soft">
-              <span>Armazenado localmente neste dispositivo.</span>
+              <span className="break-words">Armazenado localmente neste dispositivo.</span>
               <button
                 type="button"
                 onClick={onOpenReset}
-                className="inline-flex cursor-pointer items-center gap-1 font-semibold uppercase tracking-wider text-stamp transition hover:underline"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 font-semibold uppercase tracking-wider text-stamp transition hover:underline"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reiniciar caso

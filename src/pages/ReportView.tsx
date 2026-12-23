@@ -541,11 +541,11 @@ export const ReportView: React.FC<ReportViewProps> = ({
                 3. Comparativo de Trajetória
               </h3>
 
-              <div className="grid gap-6 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 {/* Master Path */}
-                <div className="border border-ink bg-paper-sulfite/60 p-4">
+                <div className="min-w-0 border border-ink bg-paper-sulfite/60 p-3 sm:p-4">
                   <p className="form-label">Trajetória de Referência</p>
-                  <h4 className="mt-0.5 font-display text-lg font-bold uppercase tracking-wide text-ink">
+                  <h4 className="mt-0.5 break-words font-display text-lg font-bold uppercase tracking-wide text-ink">
                     Caminho de {masterName} ({solution.masterPath.length} diligências)
                   </h4>
 
@@ -559,27 +559,27 @@ export const ReportView: React.FC<ReportViewProps> = ({
                       return (
                         <li
                           key={`${step.locationId}-${idx}`}
-                          className="border border-paper-rule bg-paper-kraft/30 p-3"
+                          className="min-w-0 border border-paper-rule bg-paper-kraft/30 p-3"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
+                          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                               <span className="flex h-5 w-5 shrink-0 items-center justify-center bg-ink font-mono text-[10px] font-bold text-paper-sulfite">
                                 {String(idx + 1).padStart(2, '0')}
                               </span>
-                              <span className="font-mono text-xs font-bold text-ink">
+                              <span className="shrink-0 font-mono text-xs font-bold text-ink">
                                 {loc?.addressCode ?? step.locationId}
                               </span>
-                              <span className="text-sm font-semibold text-ink">
+                              <span className="min-w-0 break-words text-sm font-semibold text-ink">
                                 {loc?.name ?? step.locationId}
                               </span>
                             </div>
                             {playerVisited && (
-                              <span className="border border-steel px-1.5 py-0.2 font-mono text-[10px] font-semibold uppercase text-steel">
+                              <span className="shrink-0 border border-steel px-1.5 py-0.2 font-mono text-[10px] font-semibold uppercase text-steel">
                                 Visitado
                               </span>
                             )}
                           </div>
-                          <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">
+                          <p className="mt-1.5 break-words text-xs leading-relaxed text-ink-soft">
                             {step.reason}
                           </p>
                           {loc && (
@@ -588,7 +588,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
                               onClick={() => onOpenLocationReadOnly(loc.id)}
                               className="mt-2 inline-flex cursor-pointer items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-steel hover:underline"
                             >
-                              <Compass className="h-3.5 w-3.5" />
+                              <Compass className="h-3.5 w-3.5 shrink-0" />
                               Abrir autos deste local
                             </button>
                           )}
@@ -599,9 +599,9 @@ export const ReportView: React.FC<ReportViewProps> = ({
                 </div>
 
                 {/* Player Path */}
-                <div className="border border-ink bg-paper-sulfite/60 p-4">
+                <div className="min-w-0 border border-ink bg-paper-sulfite/60 p-3 sm:p-4">
                   <p className="form-label">Diligências Executadas</p>
-                  <h4 className="mt-0.5 font-display text-lg font-bold uppercase tracking-wide text-ink">
+                  <h4 className="mt-0.5 break-words font-display text-lg font-bold uppercase tracking-wide text-ink">
                     Sua Trajetória ({leadsUsed}{' '}
                     {leadsUsed === 1 ? 'diligência' : 'diligências'})
                   </h4>
@@ -622,26 +622,28 @@ export const ReportView: React.FC<ReportViewProps> = ({
                         return (
                           <li
                             key={locId}
-                            className="flex items-center justify-between gap-2 px-3 py-2.5"
+                            className="flex min-w-0 flex-wrap items-start justify-between gap-2 px-3 py-2.5"
                           >
-                            <div className="flex min-w-0 items-center gap-2">
-                              <span className="flex h-5 w-5 shrink-0 items-center justify-center border border-ink font-mono text-[10px] font-bold text-ink">
+                            <div className="flex min-w-[min(100%,11rem)] flex-1 items-start gap-2">
+                              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-ink font-mono text-[10px] font-bold text-ink">
                                 {String(idx + 1).padStart(2, '0')}
                               </span>
-                              <div className="min-w-0">
-                                <p className="truncate text-sm font-semibold text-ink">
-                                  <span className="mr-1.5 font-mono text-xs text-ink-soft">
+                              <div className="min-w-0 flex-1">
+                                <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-sm font-semibold leading-snug text-ink">
+                                  <span className="shrink-0 font-mono text-xs text-ink-soft">
                                     {loc.addressCode}
                                   </span>
-                                  {loc.name}
+                                  <span className="min-w-0 break-words">
+                                    {loc.name}
+                                  </span>
                                 </p>
-                                <p className="font-mono text-[10px] uppercase text-ink-soft">
+                                <p className="mt-0.5 font-mono text-[10px] uppercase text-ink-soft">
                                   {loc.countsAsLead ? 'Contou como diligência' : 'Sem custo'}
                                 </p>
                               </div>
                             </div>
                             {inMasterPath && (
-                              <span className="shrink-0 bg-tape/45 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-ink">
+                              <span className="shrink-0 self-start bg-tape/45 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-ink">
                                 Rota Ideal
                               </span>
                             )}

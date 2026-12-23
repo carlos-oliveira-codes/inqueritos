@@ -1,5 +1,6 @@
 import type { CasePackage } from '../types/case';
 import type { CaseCatalog, CatalogCase } from '../types/catalog';
+import { resolvePublicUrl } from '../utils/assets';
 import { parseAndValidateCaseJson } from './caseValidator';
 import { validateCatalog } from './catalogValidator';
 
@@ -13,15 +14,10 @@ export class ContentLoadError extends Error {
   }
 }
 
-function publicUrl(path: string): string {
-  const base = import.meta.env.BASE_URL ?? '/';
-  return `${base.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
-}
-
 async function fetchText(path: string, label: string): Promise<string> {
   let response: Response;
   try {
-    response = await fetch(publicUrl(path), { cache: 'no-cache' });
+    response = await fetch(resolvePublicUrl(path), { cache: 'no-cache' });
   } catch {
     throw new ContentLoadError(`Não foi possível acessar ${label}.`, [
       `Falha de rede ao buscar "${path}".`,
