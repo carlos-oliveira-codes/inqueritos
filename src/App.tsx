@@ -2,7 +2,13 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import type { CasePackage } from './types/case';
 import type { CaseCatalog, CaseProgress, CatalogCase } from './types/catalog';
-import type { CaseSession, NavTab, ReportStage } from './types/session';
+import type {
+  BoardState,
+  CaseSession,
+  EvidenceDraft,
+  NavTab,
+  ReportStage,
+} from './types/session';
 import { ContentLoadError, loadCase, loadCatalog } from './services/contentLoader';
 import { computeScore } from './services/scoring';
 import {
@@ -37,6 +43,14 @@ import { MapView } from './pages/MapView';
 import { DirectoryView } from './pages/DirectoryView';
 import { NewspaperView } from './pages/NewspaperView';
 import { ReportView } from './pages/ReportView';
+import { BoardView } from './pages/BoardView';
+import { EvidencePinContext } from './components/board/BoardContexts';
+import {
+  authorFromRole,
+  createEvidenceNode,
+  nextAutoPosition,
+  pinnedSourceKeys,
+} from './services/boardModel';
 
 function buildProgressMap(catalog: CaseCatalog | null): Record<string, CaseProgress> {
   const map: Record<string, CaseProgress> = {};
@@ -275,6 +289,29 @@ export const App: React.FC = () => {
     setPendingVisitId(locationId);
   };
 
+  const handleChangeBoard = (board: BoardState) => {
+    setSession((prev) => (prev ? { ...prev, board } : prev));
+  };
+
+  const pinnedKeys = pinnedSourceKeys(session.board);
+  const handlePinEvidence = (draft: EvidenceDraft) => {
+    if (pinnedKeys.includes(draft.sourceKey)) {
+      setToastMessage('Esta evidência já está no Quadro de Pistas.');
+      return;
+    }
+    setSession((prev) => {
+      if (!prev) return prev;
+      if (pinnedSourceKeys(prev.board).includes(draft.sourceKey)) return prev;
+      const node = createEvidenceNode(
+        draft,
+        nextAutoPosition(prev.board),
+        authorFromRole(activeRole)
+      );
+      return { ...prev, board: { ...prev.board, nodes: [...prev.board.nodes, node] } };
+    });
+    setToastMessage(`Evidência ${draft.origin} fixada no Quadro de Pistas (módulo 05).`);
+  };
+
   const handleStartOrContinue = () => {
     const startId = activeCase.meta.startingLocationId;
     if (!session.started) {
@@ -341,10 +378,6 @@ export const App: React.FC = () => {
           }
         : prev
     );
-  };
-
-  const handleUpdateGeneralNotes = (generalNotes: string) => {
-    setSession((prev) => (prev ? { ...prev, generalNotes } : prev));
   };
 
   const handleToggleReadArticle = (articleId: string) => {
@@ -425,6 +458,9 @@ export const App: React.FC = () => {
 
   return (
     <GlossaryProvider>
+      <EvidencePinContext.Provider
+        value={{ pin: handlePinEvidence, isPinned: (key) => pinnedKeys.includes(key) }}
+      >
       <AppShell
         caseData={activeCase}
         activeTab={activeTab}
@@ -437,7 +473,7 @@ export const App: React.FC = () => {
         activeRoleLabel={activeRole?.label ?? null}
       >
         {toastMessage && (
-          <div className="mb-5 flex items-center justify-between gap-3 border border-emerald-500/40 bg-emerald-500/12 px-4 py-3 text-sm text-emerald-200">
+          <div className={`${activeTab === 'board' ? 'fixed left-1/2 top-3 z-50 w-[min(92vw,30rem)] -translate-x-1/2 bg-asphalt-950' : 'mb-5'} flex items-center justify-between gap-3 border border-emerald-500/40 bg-emerald-500/12 px-4 py-3 text-sm text-emerald-200`}>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
               {toastMessage}
@@ -460,7 +496,7 @@ export const App: React.FC = () => {
             leadsUsed={leadsUsed}
             onStartOrContinue={handleStartOrContinue}
             onRequestVisitLocation={handleRequestVisitLocation}
-            onUpdateGeneralNotes={handleUpdateGeneralNotes}
+            onOpenBoard={() => setActiveTab('board')}
             onOpenReset={() => setResetOpen(true)}
           />
         )}
@@ -493,6 +529,21 @@ export const App: React.FC = () => {
             onToggleStarArticle={handleToggleStarArticle}
             restriction={newspaperRestriction}
           />
+        )}
+
+        {activeTab === 'board' && (
+          <div className="relative min-h-[72dvh] flex-1">
+            <BoardView
+              key={activeCase.meta.id}
+              caseData={activeCase}
+              session={session}
+              activeRole={activeRole}
+              getRestriction={getRestriction}
+              newspaperRestriction={newspaperRestriction}
+              onChangeBoard={handleChangeBoard}
+              onNotify={setToastMessage}
+            />
+          </div>
         )}
 
         {activeTab === 'report' && (
@@ -540,6 +591,7 @@ export const App: React.FC = () => {
         onConfirm={handleConfirmReset}
         onCancel={() => setResetOpen(false)}
       />
+      </EvidencePinContext.Provider>
     </GlossaryProvider>
   );
 };

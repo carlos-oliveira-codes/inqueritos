@@ -70,7 +70,7 @@ Ao selecionar um escritório abre-se um painel (coluna lateral no desktop; *bott
 
 ### 5.1 Briefing e Painel da Investigação
 - Tela de abertura do caso exibindo título, data, cidade, contexto inicial (`meta.briefing`) e botão para iniciar/retomar a investigação.
-- Barra/cabeçalho discreto com o contador de **Pistas Seguidas** (`leadsVisited`) e **Caderno de Notas** simples do jogador (texto livre salvo localmente).
+- Barra/cabeçalho discreto com o contador de **Pistas Seguidas** (`leadsVisited`) e atalho discreto **"Abrir Quadro de Pistas"** (o antigo Caderno de texto livre foi removido no Bloco 3A).
 
 ### 5.2 Mapa da Cidade
 - Renderização do mapa da cidade do caso (`meta.map`) com marcadores posicionados por coordenadas normalizadas `[x, y]` (`0` a `100` em porcentagem da largura e altura do mapa).
@@ -111,7 +111,7 @@ Ao selecionar um escritório abre-se um painel (coluna lateral no desktop; *bott
 ## 6. Navegação (Proposta de UX)
 
 - **Tela inicial:** Central de Operações (mapa dos EUA + gaveta de dossiê).
-- **Durante uma investigação:** barra inferior fixa (mobile) / lateral (desktop) com 5 destinos — **Caso**, **Mapa**, **Diretório**, **Jornal**, **Relatório** — mais o botão discreto **"Voltar ao Mapa dos EUA"**.
+- **Durante uma investigação:** barra inferior fixa (mobile) / lateral (desktop) com 6 destinos — **01 Caso**, **02 Mapa**, **03 Diretório**, **04 Jornal**, **05 Quadro**, **06 Relatório** — mais o botão discreto **"Voltar ao Mapa dos EUA"**.
 
 ---
 
@@ -119,6 +119,7 @@ Ao selecionar um escritório abre-se um painel (coluna lateral no desktop; *bott
 
 - **Repositório de Sessão (`SessionRepository`)**: interface (`loadSession`, `saveSession`, `resetSession`) implementada com `localStorage`, uma sessão **por `meta.id` de caso**, substituível por Supabase.
 - **Estado serializável**: o progresso armazena apenas IDs e respostas (`visitedLocationIds`, `notesByLocation`, `starredArticleIds`, `answers`, `reportStage`, `finalScore`, `completedAt`), sem duplicar o conteúdo estático do caso.
+- **Quadro de Pistas**: `CaseSession.board = { nodes, edges }` (JSON puro; `nodes[].data` com `createdByRole?`/`createdByName?`), persistido em `localStorage` e zerado ao reiniciar o caso — pronto para Supabase Realtime no Bloco 3B.
 - O catálogo é conteúdo estático (somente leitura); o progresso nunca é gravado nele.
 
 ---
@@ -144,3 +145,14 @@ Ao selecionar um escritório abre-se um painel (coluna lateral no desktop; *bott
   - Com `activeRoleId` ativo, locais fora da função continuam visíveis no Diretório/Mapa com o selo **ACESSO RESTRITO — APENAS [FUNÇÃO]** e não abrem; o Jornal exibe aviso. No Solo (`activeRoleId === null`) tudo é liberado.
 - **Lobby** (`MultiplayerLobbyScreen`): Criar Sala/Entrar com Código (placeholder "Sincronização Online — Próxima Etapa", Fase 5) e **Simular Função (Teste Local)** para testar as restrições reais no caso de Albuquerque.
 
+---
+
+## 10. Quadro de Pistas Interativo (Bloco 3A)
+
+Módulo **05 QUADRO** (`src/pages/BoardView.tsx`, motor `@xyflow/react`), substituindo o Caderno do Investigador. Ocupa a área útil inteira (desktop e smartphone) com arraste, pan, zoom e pinça.
+
+- **Visual:** mesa `asphalt-950` com grade sutil; conexões como **barbante vermelho** `#B3261E` (clique na linha → botão "Remover linha"; ou `Delete`/`Backspace`).
+- **Cartões:** `note` (papel sulfite/kraft/post-it por etiqueta *Nota, Suspeito, Álibi, Contradição*; título + texto editáveis) e `evidence` (foto/croqui/recorte com fita e pino, legenda e código de origem editáveis; clicar na imagem abre o `ImageLightbox`).
+- **Ligações:** desktop — arrastar do pino de um cartão ao pino de outro; toque — selecionar cartão → **Conectar** → tocar no outro cartão. Botão **Excluir** no cartão selecionado.
+- **Regra rígida de imagens:** a gaveta **Fixar Evidência** e os botões **Fixar no Quadro** (`Attachments.tsx`, `NewspaperView.tsx`) só oferecem imagens de (a) locais em `visitedLocationIds` cujo `docType` a função ativa pode ler (Solo = todos) e (b) artigos em `readArticleIds`, se a função tiver acesso ao Jornal. Duplicatas são barradas por `data.sourceKey`.
+- **Preparação multiplayer (3B):** cada node guarda `createdByRole`/`createdByName` (selo no rodapé do cartão em Força-Tarefa; ausentes no Solo). O estado é plano e serializável (`src/services/boardModel.ts`).

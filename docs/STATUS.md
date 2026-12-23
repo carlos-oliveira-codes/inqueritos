@@ -19,7 +19,7 @@ Acompanhamento das fases de desenvolvimento do MVP e evolução futura.
 - [x] Implementar validador completo conforme a Seção 3 do `docs/DATA_SCHEMA.md` (`src/services/caseValidator.ts`)
 - [x] Criar camada `SessionRepository` com persistência offline em `localStorage` (`src/services/sessionRepository.ts`) e botão **Reiniciar Caso** (preparada para evoluir para Supabase)
 - [x] Implementar as 5 telas essenciais:
-  - [x] **Briefing**: capa do caso, dados iniciais, relato narrativo, botão iniciar/continuar, Linha do Tempo de visitas e Caderno do Investigador
+  - [x] **Briefing**: capa do caso, dados iniciais, relato narrativo, botão iniciar/continuar, Linha do Tempo de visitas e Caderno do Investigador (substituído pelo Quadro de Pistas no Bloco 3A)
   - [x] **Mapa**: canvas SVG estilizado respeitando `width × height` e coordenadas `normalized-100`, com pinos anti-spoiler (visitados/inicial/destacados e opção de mostrar endereços do diretório) e trajeto
   - [x] **Diretório**: busca instantânea (sem acentos/maiúsculas) por nome, descrição, código ou aliases, filtro por categoria, consulta direta de código e confirmação antes de visitar (alertando quando `countsAsLead: true`)
   - [x] **Jornal**: leitor editorial agrupado por seção com marcação de artigos lidos e relevantes
@@ -66,6 +66,13 @@ Direção de arte em [docs/DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md). Mesa grafite +
   - [x] `meta.maxPlayers` (opcional, padrão 3) em `DATA_SCHEMA.md`, `caseValidator.ts` e no caso de Albuquerque
   - [x] `src/data/roles.ts`: divisões de 2, 3 e 4 jogadores por `docType`; estado `activeRoleId` com selo **ACESSO RESTRITO — APENAS [FUNÇÃO]** no Diretório e no Mapa, bloqueio de abertura do arquivo, aviso de restrição na aba Jornal e crachá da função na barra lateral/cabeçalho mobile (Solo = `null` = 100% liberado)
   - [x] Lobby: Criar Sala / Entrar com Código ("Sincronização Online — Próxima Etapa") + **Simular Função (Teste Local)**
+- [x] **Bloco 3A — Quadro de Pistas Interativo**
+  - [x] Instalado `@xyflow/react`; novo módulo **05 QUADRO** em `AppShell.tsx` (Relatório Final → **06 RELATÓRIO**), barra mobile com 6 itens e quadro em tela cheia
+  - [x] Removido o Caderno do Investigador do `BriefingView.tsx` (Linha do Tempo limpa + atalho "Abrir Quadro de Pistas")
+  - [x] `src/pages/BoardView.tsx` + `src/components/board/`: cartões `note`/`evidence`, barbante vermelho removível, modo **Conectar** por toque, botão Excluir, gaveta **Fixar Evidência** e botões **Fixar no Quadro** (anexos e Jornal lido) respeitando visitas/leituras e função ativa
+  - [x] `CaseSession.board` ({ nodes, edges }) persistido em `localStorage` e zerado ao reiniciar; metadados `createdByRole?`/`createdByName?` com selo no cartão (Força-Tarefa)
+  - [x] `npm run build` validado
+  - [ ] Pendente (Bloco 3B): sincronização em tempo real do `board` via Supabase; teste manual em iPhone real
 - [ ] Self-host das fontes (movido para a Fase 3 / PWA offline)
 
 ## Fase 3 — Mapa Avançado, Arte das Cidades e PWA Offline `⏳ Pendente`

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Camera, FileText, Map as MapIcon, Package, ZoomIn } from 'lucide-react';
 import type { AttachmentKind, LocationAttachment } from '../../types/case';
 import { resolvePublicUrl } from '../../utils/assets';
+import { PinEvidenceButton } from '../board/PinEvidenceButton';
+import { attachmentSourceKey } from '../../services/boardModel';
 import { ImageLightbox, type LightboxImage } from '../ImageLightbox';
 
 const KIND_META: Record<
@@ -18,9 +20,11 @@ const KIND_META: Record<
   croqui: { label: 'Croqui', frameTag: 'CROQUI TÉCNICO', Icon: MapIcon },
 };
 
-export const Attachments: React.FC<{ attachments?: LocationAttachment[] }> = ({
-  attachments,
-}) => {
+export const Attachments: React.FC<{
+  attachments?: LocationAttachment[];
+  locationId?: string;
+  originCode?: string;
+}> = ({ attachments, locationId, originCode }) => {
   const [inspecting, setInspecting] = useState<LightboxImage | null>(null);
 
   if (!attachments || attachments.length === 0) return null;
@@ -163,6 +167,19 @@ export const Attachments: React.FC<{ attachments?: LocationAttachment[] }> = ({
                 </p>
                 {att.caption && (
                   <p className="mt-0.5 text-sm leading-snug text-ink-soft">{att.caption}</p>
+                )}
+                {hasImage && locationId && (
+                  <PinEvidenceButton
+                    className="mt-2"
+                    draft={{
+                      sourceKey: attachmentSourceKey(locationId, att.id),
+                      imageUrl: att.imageUrl ?? '',
+                      label: att.label,
+                      caption: att.caption ? `${att.label} — ${att.caption}` : att.label,
+                      origin: originCode ?? 'EVID.',
+                      kind: att.kind,
+                    }}
+                  />
                 )}
               </figcaption>
             </figure>

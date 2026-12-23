@@ -1,6 +1,6 @@
 import type { CasePackage } from '../types/case';
 import type { CaseProgress } from '../types/catalog';
-import type { CaseSession } from '../types/session';
+import type { BoardState, CaseSession } from '../types/session';
 
 const SESSION_PREFIX = 'sherlock_digital_session_v1:';
 
@@ -13,6 +13,36 @@ export interface SessionRepository {
   resetSession(caseId: string): CaseSession;
 }
 
+function sanitizeBoard(raw: unknown): BoardState {
+  const empty: BoardState = { nodes: [], edges: [] };
+  if (!raw || typeof raw !== 'object') return empty;
+  const b = raw as Partial<BoardState>;
+  const nodes = Array.isArray(b.nodes)
+    ? b.nodes.filter(
+        (n) =>
+          n &&
+          typeof n.id === 'string' &&
+          (n.type === 'note' || n.type === 'evidence') &&
+          n.position &&
+          typeof n.position.x === 'number' &&
+          typeof n.position.y === 'number' &&
+          n.data &&
+          typeof n.data === 'object'
+      )
+    : [];
+  const ids = new Set(nodes.map((n) => n.id));
+  const edges = Array.isArray(b.edges)
+    ? b.edges.filter(
+        (e) =>
+          e &&
+          typeof e.id === 'string' &&
+          ids.has(e.source) &&
+          ids.has(e.target)
+      )
+    : [];
+  return { nodes, edges };
+}
+
 export function createEmptySession(caseId: string): CaseSession {
   return {
     caseId,
@@ -21,6 +51,7 @@ export function createEmptySession(caseId: string): CaseSession {
     starredLocationIds: [],
     notesByLocation: {},
     generalNotes: '',
+    board: { nodes: [], edges: [] },
     readArticleIds: [],
     starredArticleIds: [],
     reportStage: 'locked',
@@ -57,6 +88,7 @@ export const localSessionRepository: SessionRepository = {
         starredArticleIds: Array.isArray(parsed.starredArticleIds)
           ? parsed.starredArticleIds
           : [],
+        board: sanitizeBoard(parsed.board),
         answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
         selfEvaluations:
           parsed.selfEvaluations && typeof parsed.selfEvaluations === 'object'

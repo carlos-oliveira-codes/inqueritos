@@ -33,7 +33,11 @@ export const DocumentRenderer: React.FC<DocumentProps> = (props) => {
   return (
     <div>
       {doc}
-      <Attachments attachments={props.location.attachments} />
+      <Attachments
+        attachments={props.location.attachments}
+        locationId={props.location.id}
+        originCode={props.location.addressCode}
+      />
     </div>
   );
 };

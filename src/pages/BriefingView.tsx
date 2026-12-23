@@ -2,7 +2,7 @@ import React from 'react';
 import {
   ArrowRight,
   MapPin,
-  NotebookPen,
+  Pin,
   Play,
   RotateCcw,
   Star,
@@ -19,7 +19,7 @@ interface BriefingViewProps {
   leadsUsed: number;
   onStartOrContinue: () => void;
   onRequestVisitLocation: (locationId: string) => void;
-  onUpdateGeneralNotes: (notes: string) => void;
+  onOpenBoard: () => void;
   onOpenReset: () => void;
 }
 
@@ -29,7 +29,7 @@ export const BriefingView: React.FC<BriefingViewProps> = ({
   leadsUsed,
   onStartOrContinue,
   onRequestVisitLocation,
-  onUpdateGeneralNotes,
+  onOpenBoard,
   onOpenReset,
 }) => {
   const { meta, locations } = caseData;
@@ -153,8 +153,8 @@ export const BriefingView: React.FC<BriefingViewProps> = ({
         </Paper>
       </section>
 
-      {/* ============ Área Inferior: Registro de Diligências + Bloco Pautado ============ */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {/* ============ Área Inferior: Registro de Diligências ============ */}
+      <div className="space-y-4">
         {/* Linha do Tempo de Visitas (folha de controle de diligências) */}
         <Paper variant="sulfite" className="flex min-w-0 flex-col px-5 py-5 sm:px-6">
           <div className="flex flex-wrap items-start justify-between gap-2 border-b-2 border-ink pb-3">
@@ -235,45 +235,25 @@ export const BriefingView: React.FC<BriefingViewProps> = ({
           )}
         </Paper>
 
-        {/* Caderno do Investigador (bloco pautado de anotações de campo) */}
-        <Paper variant="sulfite" className="flex min-w-0 flex-col overflow-hidden">
-          {/* Lombada / cabeçalho kraft do bloco */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink bg-paper-kraft px-5 py-3.5 sm:px-6">
-            <div className="min-w-0">
-              <p className="form-label">Anotações de Campo</p>
-              <h3 className="mt-0.5 flex items-center gap-2 font-display text-xl font-bold uppercase tracking-wide text-ink">
-                <NotebookPen className="h-4.5 w-4.5 shrink-0 text-ink" />
-                <span className="break-words">Caderno do Investigador</span>
-              </h3>
-            </div>
-            <span className="shrink-0 border border-steel/60 bg-paper-sulfite/70 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-steel">
-              Salvo auto
-            </span>
-          </div>
-
-          <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
-            <textarea
-              value={session.generalNotes}
-              onChange={(e) => onUpdateGeneralNotes(e.target.value)}
-              rows={9}
-              aria-label="Caderno do Investigador"
-              placeholder="Anote suspeitos, álibis, contradições entre depoimentos, horários e vínculos forenses..."
-              className="paper-ruled w-full flex-1 resize-y border border-paper-rule bg-transparent px-3.5 py-1.5 font-mono text-[0.9rem] leading-[1.85rem] text-ink placeholder:text-ink-soft/75 focus:border-ink focus:outline-none"
-            />
-
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-paper-rule pt-3 font-mono text-[11px] text-ink-soft">
-              <span className="break-words">Armazenado localmente neste dispositivo.</span>
-              <button
-                type="button"
-                onClick={onOpenReset}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1 font-semibold uppercase tracking-wider text-stamp transition hover:underline"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Reiniciar caso
-              </button>
-            </div>
-          </div>
-        </Paper>
+        {/* Atalhos discretos (o antigo Caderno foi substituído pelo Quadro de Pistas) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]">
+          <button
+            type="button"
+            onClick={onOpenBoard}
+            className="inline-flex cursor-pointer items-center gap-1.5 border border-asphalt-600 bg-asphalt-900 px-3 py-2 font-semibold uppercase tracking-wider text-parchment-200 transition hover:border-brass-400 hover:text-brass-300"
+          >
+            <Pin className="h-3.5 w-3.5" />
+            Abrir Quadro de Pistas
+          </button>
+          <button
+            type="button"
+            onClick={onOpenReset}
+            className="inline-flex cursor-pointer items-center gap-1 font-semibold uppercase tracking-wider text-stamp-400 transition hover:underline"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reiniciar caso
+          </button>
+        </div>
       </div>
     </div>
   );

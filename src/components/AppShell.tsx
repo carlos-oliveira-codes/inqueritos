@@ -8,6 +8,7 @@ import {
   FolderSearch,
   Map as MapIcon,
   Newspaper,
+  Pin,
   RotateCcw,
 } from 'lucide-react';
 import type { CasePackage } from '../types/case';
@@ -40,7 +41,8 @@ const NAV_ITEMS: Array<{
   { id: 'map', index: '02', label: 'Mapa', mobileLabel: 'Mapa', icon: MapIcon },
   { id: 'directory', index: '03', label: 'Diretório', mobileLabel: 'Diretório', icon: BookOpen },
   { id: 'newspaper', index: '04', label: 'Jornal', mobileLabel: 'Jornal', icon: Newspaper },
-  { id: 'report', index: '05', label: 'Relatório Final', mobileLabel: 'Relatório', icon: ClipboardCheck },
+  { id: 'board', index: '05', label: 'Quadro', mobileLabel: 'Quadro', icon: Pin },
+  { id: 'report', index: '06', label: 'Relatório Final', mobileLabel: 'Relatório', icon: ClipboardCheck },
 ];
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -280,18 +282,24 @@ export const AppShell: React.FC<AppShellProps> = ({
       </header>
 
       {/* ============ Conteúdo (mesa) ============ */}
-      <main className="flex-1 pb-24 md:pb-10">
-        <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 md:px-8 md:py-8">
-          {children}
-        </div>
-      </main>
+      {activeTab === 'board' ? (
+        <main className="flex min-w-0 flex-1 flex-col pb-[4.25rem] md:pb-0">
+          <div className="flex w-full flex-1 flex-col">{children}</div>
+        </main>
+      ) : (
+        <main className="flex-1 pb-24 md:pb-10">
+          <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 md:px-8 md:py-8">
+            {children}
+          </div>
+        </main>
+      )}
 
       {/* ============ Mobile: barra inferior ============ */}
       <nav
         className="safe-pb fixed inset-x-0 bottom-0 z-30 border-t border-asphalt-600 bg-asphalt-900 md:hidden"
         aria-label="Navegação inferior"
       >
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-6">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;

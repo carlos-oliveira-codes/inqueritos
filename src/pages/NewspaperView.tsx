@@ -14,6 +14,8 @@ import { splitParagraphs } from '../components/RichText';
 import { GlossaryInline } from '../components/GlossaryText';
 import { RestrictedSeal } from '../components/RestrictedSeal';
 import { ImageLightbox, type LightboxImage } from '../components/ImageLightbox';
+import { PinEvidenceButton } from '../components/board/PinEvidenceButton';
+import { articleSourceKey } from '../services/boardModel';
 import { resolvePublicUrl } from '../utils/assets';
 
 interface NewspaperViewProps {
@@ -356,6 +358,19 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
                                   <figcaption className="mt-2 border-t border-ink/20 pt-1.5 font-serif text-xs italic leading-snug text-ink-soft">
                                     {article.imageCaption}
                                   </figcaption>
+                                )}
+                                {isRead && (
+                                  <PinEvidenceButton
+                                    className="mt-2"
+                                    draft={{
+                                      sourceKey: articleSourceKey(article.id),
+                                      imageUrl: article.imageUrl ?? '',
+                                      label: article.headline,
+                                      caption: article.imageCaption ?? article.headline,
+                                      origin: 'JORNAL',
+                                      kind: 'jornal',
+                                    }}
+                                  />
                                 )}
                               </figure>
                             )}

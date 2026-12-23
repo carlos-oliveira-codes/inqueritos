@@ -258,3 +258,25 @@ h2.font-editorial {
     animation: none;
   }
 }
+
+/* ===== Quadro de Pistas (React Flow) ===== */
+.board-flow .react-flow__controls {
+  box-shadow: none;
+  border: 1px solid var(--color-asphalt-700);
+}
+.board-flow .react-flow__controls-button {
+  background: var(--color-asphalt-900);
+  border-bottom: 1px solid var(--color-asphalt-700);
+  fill: var(--color-parchment-100);
+  width: 32px;
+  height: 32px;
+}
+.board-flow .react-flow__controls-button:hover {
+  background: var(--color-asphalt-800);
+}
+.board-flow .react-flow__node {
+  touch-action: none;
+}
+.board-flow .react-flow__node.selected {
+  z-index: 10 !important;
+}
