@@ -137,4 +137,4 @@ O leitor de pistas escolhe um componente conforme `locations[id].docType` (ver [
 1. ✅ **Passo 1:** tema global, navegação, leitor de pistas e componentes por `docType`.
 2. ✅ **Passo 1.5:** Central de Operações (mapa dos EUA + gaveta de dossiê).
 3. ✅ **Passo 2:** redesign detalhado do **Mapa da cidade** (carta tática policial A1–F6, alfinetes e barbante) e do **Jornal** (folha física de imprensa sobre a mesa).
-4. ⏳ **Passo 3:** **Diretório** como terminal completo (tabela), **Briefing** como capa de pasta e **Relatório Final** como formulário oficial com carimbos.
+4. ✅ **Passo 3:** **Briefing** como capa de pasta kraft + folha de abertura + bloco pautado, **Diretório** como terminal policial em tabela e **Relatório Final** como formulário oficial de encerramento em sulfite com carimbos.

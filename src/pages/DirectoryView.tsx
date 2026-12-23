@@ -3,8 +3,8 @@ import {
   CheckCircle2,
   Compass,
   MapPin,
-  Search,
   Star,
+  Terminal,
   X,
 } from 'lucide-react';
 import type { CasePackage, DirectoryCategory } from '../types/case';
@@ -41,6 +41,7 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('all');
+  const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
 
   const normalizedQuery = normalizeForSearch(query);
 
@@ -93,229 +94,314 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
     return alreadyInFiltered ? null : matched;
   }, [normalizedQuery, caseData.locations, filteredEntries]);
 
+  const exampleCode = caseData.directory[0]?.addressCode ?? '01 SW';
+
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-brass-400">
-          Índice Oficial • {caseData.meta.city}
-        </p>
-        <h2 className="font-editorial text-2xl font-bold text-parchment-50 sm:text-3xl">
-          Diretório de Endereços
-        </h2>
-        <p className="mt-1 text-sm text-parchment-400">
-          Pesquise por nome, profissão, código (ex.:{' '}
-          <span className="font-mono text-parchment-200">
-            {caseData.directory[0]?.addressCode ?? '12 WC'}
-          </span>
-          ) ou apelidos. Você sempre confirmará antes de gastar uma pista.
+    <div className="space-y-4">
+      {/* Terminal Heading */}
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-steel-400">
+            Banco de Dados · {caseData.meta.city} ({caseData.meta.caseNumber})
+          </p>
+          <h2 className="mt-0.5 font-display text-2xl font-bold uppercase tracking-[0.05em] text-parchment-50 sm:text-3xl">
+            Terminal de Diretório
+          </h2>
+        </div>
+        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-parchment-400">
+          Nível de acesso: investigador
         </p>
       </div>
 
-      {/* Search & Filter Panel */}
-      <div className="dossier-card rounded-2xl p-4 space-y-3.5">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-parchment-400" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar nome, descrição, código de endereço ou apelido..."
-            aria-label="Buscar no diretório"
-            className="w-full rounded-xl border border-parchment-200/15 bg-noir-950/90 py-3 pl-10 pr-10 text-sm text-parchment-100 placeholder:text-parchment-400/70 focus:border-brass-400/60 focus:outline-none"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-parchment-400 hover:bg-noir-800 hover:text-parchment-100"
-              aria-label="Limpar busca"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
+      {/* Utilitarian Police Terminal Window */}
+      <section
+        aria-label="Terminal do diretório policial"
+        className="border border-asphalt-600 bg-asphalt-900 font-mono"
+      >
+        {/* Terminal Status Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-asphalt-700 bg-asphalt-850 px-3.5 py-2 text-[10px] uppercase tracking-[0.16em]">
+          <span className="inline-flex items-center gap-2 text-steel-400">
+            <Terminal className="h-3.5 w-3.5 text-brass-400" />
+            SYS.DIR // REGISTROS CIVIS E DILIGÊNCIAS
+          </span>
+          <span className="text-parchment-300">
+            EXIBINDO{' '}
+            <strong className="text-brass-300">
+              {String(filteredEntries.length).padStart(2, '0')}
+            </strong>{' '}
+            / {String(caseData.directory.length).padStart(2, '0')}
+          </span>
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((cat) => {
-            const count = categoryCounts[cat];
-            if (cat !== 'all' && count === 0) return null;
-            const active = category === cat;
-            return (
+        {/* Query Prompt Search Bar */}
+        <div className="border-b border-asphalt-700 bg-asphalt-950/80 px-3.5 py-3">
+          <div className="flex items-center gap-2 border border-asphalt-600 bg-asphalt-900 px-3 py-2 focus-within:border-brass-400">
+            <span className="shrink-0 select-none text-xs font-semibold uppercase tracking-[0.12em] text-brass-400">
+              CONSULTA &gt;
+            </span>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={`nome, descrição, apelido ou código (ex.: ${exampleCode})`}
+              aria-label="Consultar registros no diretório"
+              className="w-full bg-transparent text-xs text-parchment-50 placeholder:text-parchment-400/70 focus:outline-none sm:text-sm"
+            />
+            {query && (
               <button
-                key={cat}
                 type="button"
-                onClick={() => setCategory(cat)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                  active
-                    ? 'border-brass-500/50 bg-brass-500/15 text-brass-300'
-                    : 'border-parchment-200/12 bg-noir-950/60 text-parchment-300 hover:bg-noir-850 hover:text-parchment-100'
-                }`}
+                onClick={() => setQuery('')}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-asphalt-600 bg-asphalt-850 px-2 py-0.5 text-[10px] uppercase tracking-wider text-parchment-300 hover:text-parchment-50"
+                aria-label="Limpar consulta"
               >
-                <span>{cat === 'all' ? 'Todos' : CATEGORY_LABELS[cat]}</span>
-                <span
-                  className={`font-mono text-[10px] ${
-                    active ? 'text-brass-200' : 'text-parchment-400'
+                <X className="h-3 w-3" />
+                Limpar
+              </button>
+            )}
+          </div>
+
+          {/* Category Filter Strip */}
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-[10px] uppercase tracking-[0.16em] text-parchment-400">
+              FILTRO:
+            </span>
+            {CATEGORIES.map((cat) => {
+              const count = categoryCounts[cat];
+              if (cat !== 'all' && count === 0) return null;
+              const active = category === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategory(cat)}
+                  className={`cursor-pointer border px-2.5 py-1 text-[11px] uppercase tracking-[0.1em] transition ${
+                    active
+                      ? 'border-brass-500 bg-brass-500/15 font-semibold text-brass-300'
+                      : 'border-asphalt-700 bg-asphalt-900 text-parchment-300 hover:border-asphalt-600 hover:text-parchment-50'
                   }`}
                 >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+                  {cat === 'all' ? 'Todos' : CATEGORY_LABELS[cat]}{' '}
+                  <span className={active ? 'text-brass-200' : 'text-parchment-400'}>
+                    [{count}]
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
 
-      {/* Direct Address Code Match */}
-      {directLocationMatch && (
-        <div className="rounded-2xl border border-brass-500/40 bg-brass-500/10 p-4 sm:p-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {/* Direct Address Code Match */}
+        {directLocationMatch && (
+          <div className="flex flex-col gap-3 border-b border-brass-500/60 bg-brass-500/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-brass-300">
-                Consulta Direta por Código de Endereço
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-brass-300">
+                Correspondência Direta por Código de Endereço
               </p>
-              <h3 className="mt-1 font-editorial text-lg font-semibold text-parchment-50">
-                {directLocationMatch.addressCode} — {directLocationMatch.name}
-              </h3>
-              <p className="text-xs text-parchment-300">
-                Distrito {directLocationMatch.district} •{' '}
-                {LOCATION_TYPE_LABELS[directLocationMatch.type]}
+              <p className="mt-0.5 text-sm font-semibold text-parchment-50">
+                [{directLocationMatch.addressCode}] {directLocationMatch.name}
+              </p>
+              <p className="text-[11px] text-parchment-300">
+                DIST. {directLocationMatch.district} ·{' '}
+                {LOCATION_TYPE_LABELS[directLocationMatch.type].toUpperCase()}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => onViewOnMap(directLocationMatch.id)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-parchment-200/15 bg-noir-900 px-3 py-2 text-xs font-medium text-parchment-200 hover:bg-noir-850"
+                className="inline-flex cursor-pointer items-center gap-1 border border-asphalt-600 bg-asphalt-900 px-3 py-1.5 text-[11px] uppercase tracking-wider text-parchment-200 hover:border-brass-400 hover:text-brass-300"
               >
-                <MapPin className="h-3.5 w-3.5 text-brass-400" />
+                <MapPin className="h-3.5 w-3.5" />
                 Mapa
               </button>
               <button
                 type="button"
                 onClick={() => onRequestVisitLocation(directLocationMatch.id)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-brass-500 px-3.5 py-2 text-xs font-semibold text-noir-950 hover:bg-brass-400"
+                className="inline-flex cursor-pointer items-center gap-1 bg-brass-500 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-brass-400"
               >
                 <Compass className="h-3.5 w-3.5" />
                 {session.visitedLocationIds.includes(directLocationMatch.id)
-                  ? 'Rever Pista'
-                  : 'Visitar Endereço'}
+                  ? 'Rever'
+                  : 'Visitar'}
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Results List */}
-      {filteredEntries.length === 0 ? (
-        <div className="dossier-card rounded-2xl p-10 text-center">
-          <p className="font-editorial text-lg text-parchment-200">
-            Nenhum registro encontrado no diretório.
-          </p>
-          <p className="mt-1 text-xs text-parchment-400">
-            Tente outro termo, sobrenome, distrito ou código de endereço.
-          </p>
-        </div>
-      ) : (
-        <div className="grid gap-3.5 sm:grid-cols-2">
-          {filteredEntries.map((entry) => {
-            const loc = caseData.locations[entry.locationId];
-            const isVisited = session.visitedLocationIds.includes(entry.locationId);
-            const isStarred = session.starredLocationIds.includes(entry.locationId);
-            const isStarting = caseData.meta.startingLocationId === entry.locationId;
+        {/* Tabular Directory Output */}
+        {filteredEntries.length === 0 ? (
+          <div className="px-4 py-12 text-center">
+            <p className="text-sm uppercase tracking-[0.14em] text-parchment-200">
+              0 registros retornados pela consulta.
+            </p>
+            <p className="mt-1.5 text-xs text-parchment-400">
+              Verifique a grafia ou tente outro sobrenome, apelido, distrito ou código.
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-asphalt-600 bg-asphalt-850/70 text-[10px] uppercase tracking-[0.16em] text-parchment-400">
+                  <th className="whitespace-nowrap px-3.5 py-2.5 font-semibold">Cód</th>
+                  <th className="px-3.5 py-2.5 font-semibold">Nome / Registro</th>
+                  <th className="hidden whitespace-nowrap px-3.5 py-2.5 font-semibold md:table-cell">
+                    Categoria
+                  </th>
+                  <th className="hidden whitespace-nowrap px-3.5 py-2.5 font-semibold sm:table-cell">
+                    Distrito
+                  </th>
+                  <th className="whitespace-nowrap px-3.5 py-2.5 text-right font-semibold">
+                    Ação
+                  </th>
+                </tr>
+              </thead>
 
-            return (
-              <article
-                key={entry.id}
-                className={`dossier-card flex flex-col justify-between rounded-2xl p-4 sm:p-5 transition hover:border-brass-500/35 ${
-                  isVisited ? 'border-emerald-500/20' : ''
-                }`}
-              >
-                <div>
-                  {/* Top badges */}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded border border-brass-500/40 bg-brass-500/12 px-2 py-0.5 font-mono text-xs font-semibold text-brass-300">
-                        {entry.addressCode}
-                      </span>
-                      <span className="rounded border border-parchment-200/10 bg-noir-950/70 px-2 py-0.5 text-[11px] text-parchment-400">
-                        {CATEGORY_SINGULAR_LABELS[entry.category]}
-                      </span>
-                    </div>
+              <tbody className="divide-y divide-asphalt-700/80 text-xs">
+                {filteredEntries.map((entry) => {
+                  const loc = caseData.locations[entry.locationId];
+                  const isVisited = session.visitedLocationIds.includes(entry.locationId);
+                  const isStarred = session.starredLocationIds.includes(entry.locationId);
+                  const isStarting = caseData.meta.startingLocationId === entry.locationId;
+                  const isSelected = selectedRowId === entry.id;
 
-                    <div className="flex items-center gap-1.5">
-                      {isStarred && (
-                        <Star className="h-3.5 w-3.5 fill-brass-400 text-brass-400" />
-                      )}
-                      {isVisited ? (
-                        <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
-                          <CheckCircle2 className="h-3 w-3" />
-                          Visitado
-                        </span>
-                      ) : isStarting ? (
-                        <span className="rounded bg-brass-500/15 px-2 py-0.5 font-mono text-[10px] font-medium text-brass-300">
-                          Local Inicial
-                        </span>
-                      ) : loc && !loc.countsAsLead ? (
-                        <span className="rounded bg-noir-800 px-2 py-0.5 font-mono text-[10px] text-parchment-300">
-                          Sem custo
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  {/* Name & Description */}
-                  <h3 className="mt-3 font-editorial text-lg font-semibold leading-snug text-parchment-50">
-                    {entry.name}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-parchment-300">
-                    {entry.description}
-                  </p>
-
-                  {entry.aliases && entry.aliases.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {entry.aliases.map((alias) => (
+                  return (
+                    <tr
+                      key={entry.id}
+                      onClick={() => setSelectedRowId(entry.id)}
+                      className={`group transition-colors ${
+                        isSelected
+                          ? 'bg-asphalt-850 text-parchment-50'
+                          : 'hover:bg-asphalt-850/60'
+                      }`}
+                    >
+                      {/* CÓD (with yellow tape left highlight on selected/hover) */}
+                      <td className="relative whitespace-nowrap px-3.5 py-3.5 align-top">
                         <span
-                          key={alias}
-                          className="rounded bg-noir-950/80 px-2 py-0.5 text-[11px] text-parchment-400"
+                          className={`absolute inset-y-0 left-0 w-1 transition-colors ${
+                            isSelected
+                              ? 'bg-brass-500'
+                              : 'bg-transparent group-hover:bg-brass-500/70'
+                          }`}
+                        />
+                        <span
+                          className={`inline-block border px-1.5 py-0.5 text-[11px] font-semibold ${
+                            isVisited
+                              ? 'border-steel-400/60 bg-steel/20 text-steel-400'
+                              : 'border-brass-500/60 bg-brass-500/12 text-brass-300'
+                          }`}
                         >
-                          {alias}
+                          {entry.addressCode}
                         </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                        {/* Mobile-only district label below code */}
+                        <span className="mt-1 block text-[10px] text-parchment-400 sm:hidden">
+                          DIST. {entry.district}
+                        </span>
+                      </td>
 
-                {/* Actions */}
-                <div className="mt-4 flex items-center gap-2 border-t border-parchment-200/10 pt-3.5">
-                  <button
-                    type="button"
-                    onClick={() => onViewOnMap(entry.locationId)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-parchment-200/15 bg-noir-850 px-3 py-2 text-xs font-medium text-parchment-200 transition hover:bg-noir-800"
-                  >
-                    <MapPin className="h-3.5 w-3.5 text-brass-400" />
-                    Ver no Mapa
-                  </button>
+                      {/* NOME / REGISTRO */}
+                      <td className="px-3.5 py-3.5 align-top">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-sans text-[0.95rem] font-semibold text-parchment-50">
+                            {entry.name}
+                          </span>
+                          {isStarred && (
+                            <Star className="h-3.5 w-3.5 shrink-0 fill-brass-400 text-brass-400" />
+                          )}
+                          {isVisited ? (
+                            <span className="inline-flex items-center gap-1 border border-steel-400/50 bg-steel/15 px-1.5 py-0.2 text-[10px] uppercase text-steel-400">
+                              <CheckCircle2 className="h-3 w-3" />
+                              Visitado
+                            </span>
+                          ) : isStarting ? (
+                            <span className="border border-brass-500/60 bg-brass-500/15 px-1.5 py-0.2 text-[10px] uppercase text-brass-300">
+                              Inicial
+                            </span>
+                          ) : loc && !loc.countsAsLead ? (
+                            <span className="border border-asphalt-600 px-1.5 py-0.2 text-[10px] uppercase text-parchment-300">
+                              Sem custo
+                            </span>
+                          ) : null}
+                        </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onRequestVisitLocation(entry.locationId)}
-                    className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
-                      isVisited
-                        ? 'border border-emerald-500/30 bg-emerald-500/12 text-emerald-300 hover:bg-emerald-500/20'
-                        : 'bg-brass-500 text-noir-950 hover:bg-brass-400'
-                    }`}
-                  >
-                    <Compass className="h-3.5 w-3.5" />
-                    {isVisited ? 'Rever Pista' : 'Visitar Endereço'}
-                  </button>
-                </div>
-              </article>
-            );
-          })}
+                        <p className="mt-1 font-sans text-xs leading-relaxed text-parchment-300">
+                          {entry.description}
+                        </p>
+
+                        {entry.aliases && entry.aliases.length > 0 && (
+                          <p className="mt-1.5 text-[10px] text-parchment-400">
+                            REF:{' '}
+                            {entry.aliases.join(' · ')}
+                          </p>
+                        )}
+
+                        {/* Mobile-only category */}
+                        <span className="mt-1.5 inline-block border border-asphalt-700 bg-asphalt-950/80 px-1.5 py-0.5 text-[10px] uppercase text-parchment-400 md:hidden">
+                          {CATEGORY_SINGULAR_LABELS[entry.category]}
+                        </span>
+                      </td>
+
+                      {/* CATEGORIA */}
+                      <td className="hidden whitespace-nowrap px-3.5 py-3.5 align-top md:table-cell">
+                        <span className="border border-asphalt-700 bg-asphalt-950/70 px-2 py-0.5 text-[10px] uppercase tracking-wider text-parchment-300">
+                          {CATEGORY_SINGULAR_LABELS[entry.category]}
+                        </span>
+                      </td>
+
+                      {/* DISTRITO */}
+                      <td className="hidden whitespace-nowrap px-3.5 py-3.5 align-top text-parchment-300 sm:table-cell">
+                        {entry.district}
+                      </td>
+
+                      {/* AÇÃO */}
+                      <td className="whitespace-nowrap px-3.5 py-3.5 text-right align-top">
+                        <div className="flex flex-col items-end justify-end gap-1.5 sm:flex-row sm:items-center">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedRowId(entry.id);
+                              onViewOnMap(entry.locationId);
+                            }}
+                            className="inline-flex cursor-pointer items-center gap-1 border border-asphalt-600 bg-asphalt-950 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.1em] text-parchment-300 transition hover:border-brass-400 hover:text-brass-300"
+                            title="Localizar na carta tática"
+                          >
+                            <MapPin className="h-3 w-3 text-brass-400" />
+                            Mapa
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedRowId(entry.id);
+                              onRequestVisitLocation(entry.locationId);
+                            }}
+                            className={`inline-flex cursor-pointer items-center gap-1 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] transition ${
+                              isVisited
+                                ? 'border border-steel-400/60 bg-steel/20 text-steel-400 hover:bg-steel/35 hover:text-parchment-50'
+                                : 'bg-brass-500 text-ink hover:bg-brass-400'
+                            }`}
+                          >
+                            <Compass className="h-3 w-3" />
+                            {isVisited ? 'Rever' : 'Visitar'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Terminal Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-asphalt-700 bg-asphalt-850 px-3.5 py-2 text-[10px] uppercase tracking-[0.14em] text-parchment-400">
+          <span className="cursor-block">Pronto para consulta</span>
+          <span>Confirmação exigida antes de abrir novos autos</span>
         </div>
-      )}
+      </section>
     </div>
   );
 };

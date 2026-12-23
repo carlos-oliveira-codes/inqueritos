@@ -26,7 +26,7 @@ Acompanhamento das fases de desenvolvimento do MVP e evolução futura.
   - [x] **Relatório Final**: exibição de pistas usadas, perguntas `single_choice` e `self_evaluated`, cálculo de pontuação com penalidade `extraLeadPenalty` acima de `parLeads`, resolução do Detetive Mestre e comparativo de trajetória (`masterPath` vs. jogador)
 - [x] Validar build de produção (`tsc -b && vite build`) e testes do validador
 
-## Fase 2.5 — Identidade Visual "Investigação Policial Realista" & Catálogo Interno `🔄 Em andamento`
+## Fase 2.5 — Identidade Visual "Investigação Policial Realista" & Catálogo Interno `✅ Concluída`
 Direção de arte em [docs/DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md). Mesa grafite + pastas/fichas de papel + terminal policial; sem visual de dashboard SaaS.
 - [x] **Passo 1 — Base visual e documentos**
   - [x] Criar `docs/DESIGN_SYSTEM.md` (paleta, tipografia, superfícies diegéticas, carimbos, terminal, regras proibidas)
@@ -47,8 +47,13 @@ Direção de arte em [docs/DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md). Mesa grafite +
   - [x] Corrigir interatividade do Mapa dos EUA (`src/components/operations/UsMapBoard.tsx`): camadas decorativas com `pointer-events-none`, marcadores (losango + rótulo da cidade) e polígonos dos estados vinculados ao catálogo clicáveis com `cursor-pointer`, destaque sincronizado no hover e navegação por teclado
   - [x] Redesenhar o **Mapa da Cidade** (`src/pages/MapView.tsx`) como carta tática policial sobre a mesa de operações: grade de setores `A1–F6` com detecção de setor na ficha kraft, moldura técnica com escala gráfica e rosa dos ventos sóbria, alfinetes físicos diferenciando cena do crime / visitados numerados / diretório, linha tracejada estilo barbante vermelho na trajetória e suporte a `meta.map.imageUrl`
   - [x] Redesenhar o **Jornal** (`src/pages/NewspaperView.tsx`) como folha física de imprensa em papel claro (`Paper`) sobre a mesa grafite, com cabeçalho clássico de filetes duplos, colunas no desktop, tipografia serifada de imprensa e carimbos físicos (`Stamp`) para **Lido** e **Relevante**
-- [ ] **Passo 3 — Diretório** como terminal em tabela, **Briefing** como capa de pasta, **Relatório Final** como formulário oficial com carimbos
-- [ ] Self-host das fontes (necessário para uso 100% offline na Fase 3/PWA)
+- [x] **Passo 3 — Caso 1 Real (Albuquerque) + Redesign das 3 Telas Internas Finais**
+  - [x] Substituir o caso demo de Londres (`demo-relogio-parado.json` removido) pelo Caso 1 real em Albuquerque: `public/cases/abq-90-01-fumaca-vermelha.json` (*Fumaça Vermelha na Central*, `ABQ-90-01` — 10 locais cobrindo todos os 5 `docType`, 3 artigos em 3 seções de jornal, 4 perguntas) vinculado ao escritório de Albuquerque em `public/cases/catalog.json`
+  - [x] Eliminar referências residuais hardcoded (`Londres`, `Sherlock Holmes`, `12 WC`, `Detetive Mestre`), exibindo sempre `meta.city` e `meta.masterDetective.name` vindos do JSON
+  - [x] Redesenhar **Briefing** (`src/pages/BriefingView.tsx`) como capa de pasta de inquérito em papel kraft + folha de abertura em sulfite com clipe, protocolo e área inferior integrando Linha do Tempo de Visitas e Caderno do Investigador em bloco pautado (`paper-ruled`)
+  - [x] Redesenhar **Diretório** (`src/pages/DirectoryView.tsx`) como terminal policial utilitário em tabela (`asphalt-900`, `IBM Plex Mono`, colunas `CÓD | NOME / REGISTRO | CATEGORIA | DISTRITO | AÇÃO`, barra `CONSULTA >` e destaque lateral amarelo `tape`), alinhando também os modais de confirmação (`ConfirmVisitModal.tsx` e `ConfirmResetModal.tsx`)
+  - [x] Redesenhar **Relatório Final** (`src/pages/ReportView.tsx`) como formulário oficial de encerramento em papel sulfite com campos técnicos no topo, questionário estruturado e carimbos físicos (`ENCERRADO`, `APROVADO` / `REVISÃO NECESSÁRIA`) no comparativo com `masterPath`
+- [ ] Self-host das fontes (movido para a Fase 3 / PWA offline)
 
 ## Fase 3 — Mapa Avançado, Arte das Cidades e PWA Offline `⏳ Pendente`
 - [ ] Adicionar arte/mapas ilustrados das cidades (com suporte a `meta.map.imageUrl` customizado)

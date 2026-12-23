@@ -10,11 +10,11 @@
       "coordinates": [31, 61.8],
       "cases": [
         {
-          "id": "demo-relogio-parado",
-          "title": "O Relógio Parado da Rua Pendelton",
-          "caseNumber": "DEMO-01",
+          "id": "abq-90-01-fumaca-vermelha",
+          "title": "Fumaça Vermelha na Central",
+          "caseNumber": "ABQ-90-01",
           "status": "available",
-          "filePath": "cases/demo-relogio-parado.json"
+          "filePath": "cases/abq-90-01-fumaca-vermelha.json"
         }
       ]
     },

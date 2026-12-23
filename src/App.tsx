@@ -428,6 +428,7 @@ export const App: React.FC = () => {
         location={pendingLocation}
         currentLeadsCount={leadsUsed}
         parLeads={activeCase.meta.masterDetective.parLeads}
+        masterName={activeCase.meta.masterDetective.name}
         onConfirm={handleConfirmVisit}
         onCancel={() => setPendingVisitId(null)}
       />

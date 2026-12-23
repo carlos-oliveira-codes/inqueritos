@@ -1,0 +1,569 @@
+{
+  "meta": {
+    "id": "abq-90-01-fumaca-vermelha",
+    "schemaVersion": "1.0",
+    "title": "Fumaça Vermelha na Central",
+    "subtitle": "Assalto à mão armada no First Mesa National Bank",
+    "caseNumber": "ABQ-90-01",
+    "date": "1990-09-06",
+    "displayDate": "6 de Setembro de 1990",
+    "city": "Albuquerque",
+    "difficulty": "iniciante",
+    "estimatedMinutes": 35,
+    "language": "pt-BR",
+    "author": "Divisão de Investigação — FBI Albuquerque",
+    "briefing": "Na manhã de 27 de agosto de 1990, entre 11h30 e 11h50, um homem mascarado e armado com uma pistola semiautomática preta invadiu a agência do First Mesa National Bank, na Central Avenue SW, em Albuquerque.\n\nO assaltante saltou o balcão dos caixas, deslocou a câmera de vigilância com a própria arma e exigiu o conteúdo das gavetas, perguntando agressivamente se havia 'bombas de tinta' entre as notas. Na fuga a pé rumo ao estacionamento vizinho, um pacote térmico de segurança detonou dentro da bolsa, deixando um rastro de fumaça vermelha.\n\nDez dias após o crime, o inquérito reúne relatos divergentes de testemunhas, dinheiro manchado apreendido num matagal na zona noroeste, um ex-técnico de manutenção demitido recentemente pelo banco e um andarilho detido na madrugada de ontem tentando pegar carona na rodovia I-40. Sua tarefa é cruzar os autos, eliminar falsos suspeitos e fechar a autoria com o menor número possível de diligências.",
+    "startingLocationId": "01-SW",
+    "map": {
+      "imageUrl": "",
+      "coordinateSystem": "normalized-100",
+      "width": 1000,
+      "height": 700
+    },
+    "masterDetective": {
+      "name": "Agente Especial Velez (FBI)",
+      "parLeads": 5,
+      "targetScore": 100,
+      "extraLeadPenalty": 5
+    }
+  },
+  "locations": {
+    "01-SW": {
+      "id": "01-SW",
+      "addressCode": "01 SW",
+      "name": "First Mesa National Bank — Agência Central Ave",
+      "district": "SW",
+      "type": "crime_scene",
+      "coordinates": [
+        24,
+        68
+      ],
+      "countsAsLead": false,
+      "docType": "boletim",
+      "content": "REGISTRO DE OCORRÊNCIA FEDERAL Nº 91A-AQ-34269 — ASSALTO A INSTITUIÇÃO SEGURADA PELO FDIC.\n\nPor volta das **11h40 de 27/08/1990**, um homem branco, alto e usando máscara de esqui de malha escura entrou pela porta principal anunciando o assalto com uma pistola preta na mão direita e uma bolsa escura na esquerda. Ele saltou o balcão no caixa da extremidade direita, empurrou a câmera de vigilância para fora de ângulo com o cano da arma e obrigou os atendentes a abrirem três gavetas.\n\nSegundo o gerente da agência, o invasor advertiu repetidamente que não queria **'pacotes de tinta'** no dinheiro. Ao pular de volta para o saguão, bateu o joelho no balcão, xingou em voz baixa e saiu correndo em direção ao estacionamento da loja Dollar Mart. A cerca de 30 metros da saída, o dispositivo de segurança oculto no maço detonou, liberando **fumaça vermelha densa** de dentro da bolsa até o suspeito desaparecer atrás do mercado.\n\nAuditoria inicial confirmou prejuízo de US$ 4.820,00. O gerente mencionou ainda que, dois meses antes do assalto, o banco dispensou o técnico terceirizado **Victor Garza** após uma discussão sobre manutenção das câmeras internas. Testemunhas do saguão foram encaminhadas à **Central de Oitivas (02 SW)** e os resíduos coletados enviados ao **Laboratório Forense (03 DT)**.",
+      "attachments": [
+        {
+          "id": "att-01-croqui",
+          "kind": "croqui",
+          "label": "Planta do saguão e rota de fuga",
+          "caption": "Indica salto no caixa 1, câmera deslocada à direita e ponto da detonação da cápsula a 30m da entrada."
+        },
+        {
+          "id": "att-01-auditoria",
+          "kind": "documento",
+          "label": "Termo de Auditoria FDIC #24398-1",
+          "caption": "Confirma o lote de cápsula térmica inserido na terceira gaveta."
+        }
+      ]
+    },
+    "02-SW": {
+      "id": "02-SW",
+      "addressCode": "02 SW",
+      "name": "Central de Oitivas — Compilado de Testemunhas do Banco",
+      "district": "SW",
+      "type": "institution",
+      "coordinates": [
+        34,
+        76
+      ],
+      "countsAsLead": true,
+      "docType": "depoimento",
+      "content": "SÍNTESE DE OITIVAS FD-302 — CLIENTES E FUNCIONÁRIOS DO FIRST MESA NATIONAL BANK (27/08/1990).\n\n1. **Depoimento A (Cliente na fila direita, 11h45):** 'Ele entrou gritando para ninguém se mexer. Era um **homem branco**, entre 25 e 30 anos, bem alto — **acima de 1,85m** — magro e atlético. Estava **sem camisa**, com o peito liso e sem tatuagens visíveis nos braços. Vestia calça folgada com padrão xadrez preto e branco, **tênis Reebok branco de cano alto com detalhes azuis** e máscara marrom de tricô com bordas claras nos olhos e na boca. Parecia ter um bigode louro-sujo.'\n\n2. **Depoimento B (Cliente no caixa esquerdo, 11h45):** 'Quando ele esticou o braço para alcançar a terceira gaveta, notei claramente uma **cicatriz redonda de vacina de varíola no ombro esquerdo**. Não vi joias nem tatuagens. Na saída, enquanto corria pela porta, disse com sarcasmo: *Tenham um bom dia*.'\n\n3. **Depoimento C (Funcionário em mesa lateral, 11h50):** 'Eu estava de costas quando ouvi o grito e olhei por poucos segundos por trás de uma pilastra. Achei que fosse um homem musculoso de uns 1,80m usando camiseta clara e bermuda bege. Ele gritou para uma colega perto da porta parar de fazer sinais para clientes do lado de fora.'\n\n*Observação do agente entrevistador:* Cinco outros clientes confirmaram de forma independente a ausência de camisa, a altura superior a 1,85m, os tênis Reebok brancos de cano alto e a ausência de tatuagens nos braços; o Depoimento C teve visão obstruída pela pilastra.",
+      "attachments": [
+        {
+          "id": "att-02-retrato",
+          "kind": "documento",
+          "label": "Quadro comparativo de descrições físicas",
+          "caption": "Consenso entre 6 de 7 testemunhas: masculino, branco, 1,85m–1,90m, sem camisa, sem tatuagens, Reebok branco/azul."
+        }
+      ]
+    },
+    "03-DT": {
+      "id": "03-DT",
+      "addressCode": "03 DT",
+      "name": "Laboratório Forense — Divisão Albuquerque",
+      "district": "DT",
+      "type": "institution",
+      "coordinates": [
+        50,
+        50
+      ],
+      "countsAsLead": true,
+      "docType": "laudo_pericial",
+      "content": "EXAME PERICIAL QUÍMICO E FÍSICO Nº 90-LAB-418 — CADEIA DE CUSTÓDIA INTEGRAL.\n\n**1. Análise da Câmera de Vigilância:** A câmera montada acima do caixa 1 encontra-se a 2,48m do piso. O ponto de impacto metálico no suporte indica que o agressor, mesmo posicionado sobre o balcão, possui envergadura compatível com indivíduo de **1,85m a 1,92m**. Nenhuma impressão digital aproveitável foi colhida na carcaça.\n\n**2. Espectrometria do Corante (Amostras A e B):** Compararam-se fragmentos de fumaça recolhidos no estacionamento do First Mesa National Bank (Amostra A) com US$ 2.140,00 em cédulas manchadas apreendidas pela patrulha no matagal do **Bosque / Sandia Oaks (04 NW)** na noite de 27/08 (Amostra B). Resultado: **correspondência química exata** do composto *1-methylaminoanthraquinone* (lote térmico `MAAQ-90B`), exclusivo da cápsula inserida na gaveta 3 da agência.\n\n**3. Nota Técnica sobre Lesões Térmicas:** O dispositivo `MAAQ-90B` atinge aproximadamente **200 °C** durante a ignição de 15 segundos para dispersar o aerossol vermelho. Qualquer indivíduo que tente abrir a bolsa ou retirar cédulas da cápsula com as mãos desprotegidas logo após o disparo sofrerá **queimaduras localizadas nos dedos ou nas palmas**, com bolhas e crostas persistentes por uma a duas semanas.",
+      "attachments": [
+        {
+          "id": "att-03-lote",
+          "kind": "foto",
+          "label": "Espectrograma comparativo — Lote MAAQ-90B",
+          "caption": "Identidade química confirmada entre o estacionamento do banco e as notas apreendidas em 04 NW."
+        }
+      ]
+    },
+    "04-NW": {
+      "id": "04-NW",
+      "addressCode": "04 NW",
+      "name": "Bosque / Condomínio Sandia Oaks (34th St NW)",
+      "district": "NW",
+      "type": "business",
+      "coordinates": [
+        26,
+        26
+      ],
+      "countsAsLead": true,
+      "docType": "relatorio_campo",
+      "content": "RELATÓRIO DE PATRULHA E VARREDURA — ÁREA DE MATA PRÓXIMA AO SANDIA OAKS (27/08/1990, 23h25).\n\nGuarnição em ronda avistou um **Oldsmobile 98 ano 1982** estacionado em rua sem saída rente à trilha da 34th Street. Ao entrar na mata com lanternas, os policiais encontraram um homem parado na clareira — identificado como **Marcus Cole** (morador da zona noroeste, ver **05 NW**) — que levantou as mãos imediatamente e afirmou estar aguardando um conhecido chamado **'Dale'** voltar com US$ 10 para pagar uma carona.\n\nA cerca de 40 metros mata adentro, na direção em que Cole afirmou que o conhecido havia seguido, a equipe localizou um **acampamento improvisado abandonado** contendo US$ 2.140,00 em notas encharcadas de tinta vermelha, uma sacola de lona chamuscada por dentro e uma **calça folgada de tecido xadrez preto e branco** jogada sob galhos secos.\n\nO segundo indivíduo não foi localizado na escuridão. Marcus Cole cooperou integralmente, autorizou revista no veículo (onde nada ilícito ou manchado foi encontrado) e foi liberado após prestar qualificação inicial.",
+      "attachments": [
+        {
+          "id": "att-04-calca",
+          "kind": "objeto",
+          "label": "Evidência #E-07 — Calça xadrez descartada",
+          "caption": "Tecido leve com elástico nos tornozelos e respingos de corante vermelho próximo ao bolso esquerdo."
+        },
+        {
+          "id": "att-04-notas",
+          "kind": "foto",
+          "label": "Apreensão de numerário manchado",
+          "caption": "Maços carbonizados nas bordas encontrados a 40m de onde Marcus Cole aguardava."
+        }
+      ]
+    },
+    "05-NW": {
+      "id": "05-NW",
+      "addressCode": "05 NW",
+      "name": "Residência de Marcus Cole",
+      "district": "NW",
+      "type": "residence",
+      "coordinates": [
+        40,
+        20
+      ],
+      "countsAsLead": true,
+      "docType": "depoimento",
+      "content": "TERMO DE DEPOIMENTO FD-302 — MARCUS COLE (28/08/1990).\n\nMarcus Cole (homem negro, 1,85m, cerca de 92 kg, funcionário de estoque no turno das **14h00 às 22h30**) confirmou que conheceu um rapaz chamado apenas de **'Dale'** há cerca de duas semanas nas imediações da Central Avenue, onde ambos costumavam comer.\n\nSegundo Cole, na noite de 27/08, por volta das **23h00**, Dale o abordou perto da **Starlight Diner (06 SW)** oferecendo US$ 10 por uma carona primeiro até a zona sudeste e depois até a mata próxima ao Sandia Oaks, alegando que precisava buscar dinheiro guardado lá. Cole recusou-se a entrar totalmente no mato escuro; trinta segundos depois de Dale seguir sozinho pela trilha, as lanternas da polícia apareceram.\n\nCole descreveu Dale como **homem branco, cerca de 1,88m, magro, cabelo castanho-claro na altura do ombro**, que sempre usava **tênis Reebok brancos** e dizia ter vindo de fora do estado. Questionado sobre o horário do assalto (27/08, 11h30–11h50), Cole afirmou que estava em casa com a esposa e o filho pequeno antes de ir ao turno das 14h — informação confirmada separadamente pela esposa e por uma vizinha que recebeu uma encomenda com ele às 11h40.",
+      "attachments": [
+        {
+          "id": "att-05-ponto",
+          "kind": "documento",
+          "label": "Confirmação de turno e vizinhança",
+          "caption": "Cartão de ponto (14h00–22h30) e declaração de vizinha confirmando presença de Cole em casa às 11h40."
+        }
+      ]
+    },
+    "06-SW": {
+      "id": "06-SW",
+      "addressCode": "06 SW",
+      "name": "Starlight Diner (Central Avenue SW)",
+      "district": "SW",
+      "type": "business",
+      "coordinates": [
+        16,
+        54
+      ],
+      "countsAsLead": true,
+      "docType": "depoimento",
+      "content": "TERMO DE DEPOIMENTO E RECONHECIMENTO FOTOGRÁFICO — ATENDENTE DA STARLIGHT DINER (06/09/1990).\n\nO atendente do balcão noturno declarou que conhece Marcus Cole como cliente regular e lembra perfeitamente de vê-lo chegar há cerca de duas semanas acompanhado de um **homem branco de aproximadamente 1,88m**, magro, cabelo castanho-arenoso na altura da gola e **tênis Reebok branco com detalhes azuis**.\n\nDois detalhes chamaram a atenção da equipe da lanchonete:\n1. Uma garçonete do turno da madrugada confirmou que o desconhecido apareceu sozinho na noite de 26/08 (véspera do assalto) e retornou dias depois parecendo nervoso.\n2. Ao servir o pedido e receber o pagamento em moedas, o atendente notou uma **marca de queimadura recente no polegar esquerdo (do lado da digital)**. Quando perguntou o que tinha acontecido, o cliente desconversou dizendo que **'havia se queimado numa frigideira'**.\n\nApresentado a um álbum fotográfico padronizado com 6 indivíduos de biotipo semelhante, o atendente examinou cada foto com cuidado e **apontou sem hesitação a fotografia nº 4 — correspondente a Dale Vance** (ver registros em **07 DT**).",
+      "attachments": [
+        {
+          "id": "att-06-album",
+          "kind": "foto",
+          "label": "Termo de Reconhecimento — Álbum #14",
+          "caption": "Identificação positiva da foto nº 4 (Dale Vance) pelo atendente da Starlight Diner."
+        }
+      ]
+    },
+    "07-DT": {
+      "id": "07-DT",
+      "addressCode": "07 DT",
+      "name": "Terminal NCIC / Registros do Condado de Bernalillo",
+      "district": "DT",
+      "type": "institution",
+      "coordinates": [
+        56,
+        38
+      ],
+      "countsAsLead": true,
+      "docType": "registro_digital",
+      "content": "CONSULTA INTEGRADA NCIC / CENTRO DE DETENÇÃO DO CONDADO — PROTOCOLO AQ-90-0906.\n\nREGISTRO 01 — **VANCE, DALE RAY**\nSEXO/RAÇA: M / Branco | ALTURA: 1,88m (6'2\") | PESO: 75 kg | CABELO: Castanho-claro, altura do ombro | OLHOS: Azuis.\nOCORRÊNCIA RECENTE: Detido em **04/09/1990** por consumo de bebida aberta em via pública; liberado às 13h00 de 05/09. Interceptado novamente na noite de **05/09** caminhando rumo ao acesso da **rodovia I-40** tentando pegar carona para fora do estado (encaminhado à **Sala de Interrogatório — 09 SE**).\nSINAIS PARTICULARES (EXAME DE ADMISSÃO): **Cicatriz circular de vacina no ombro esquerdo**; **múltiplas marcas e crostas recentes de queimadura em ambas as mãos e polegar esquerdo** (alegadas pelo detido como 'queimadura de cimento'). Sem tatuagens.\n\nREGISTRO 02 — **COLE, MARCUS**\nSEXO/RAÇA: M / Negro | ALTURA: 1,85m | PESO: 92 kg | ANTECEDENTES: Nada consta.\nOBSERVAÇÃO: Biotipo e cor da pele incompatíveis com todos os 7 relatos presenciais do assalto no banco.\n\nREGISTRO 03 — **GARZA, VICTOR MANUEL**\nSEXO/RAÇA: M / Hispânico (pele clara) | ALTURA: 1,87m | PESO: 82 kg | EMPREGO ATUAL: Motorista/técnico no **Depósito & Logística Rio Grande (08 NE)**.\nSINAIS PARTICULARES: **Tatuagem extensa de águia cobrindo todo o antebraço direito** (registrada em carteira profissional e ficha de trânsito de 1988). Sem registros criminais.",
+      "attachments": [
+        {
+          "id": "att-07-ficha",
+          "kind": "documento",
+          "label": "Espelho Biométrico NCIC — 3 Indivíduos",
+          "caption": "Cruzamento de altura, sinais particulares e detenções recentes no condado."
+        }
+      ]
+    },
+    "08-NE": {
+      "id": "08-NE",
+      "addressCode": "08 NE",
+      "name": "Depósito & Logística Rio Grande",
+      "district": "NE",
+      "type": "business",
+      "coordinates": [
+        82,
+        24
+      ],
+      "countsAsLead": true,
+      "docType": "registro_digital",
+      "content": "SISTEMA DE CONTROLE DE FROTA E PORTARIA — DEPÓSITO RIO GRANDE (EXTRATO AUDITORIA 27/08/1990).\n\nSOLICITANTE: Força-Tarefa FBI Albuquerque — Verificação de álibi de **Victor Manuel Garza**.\n\n08h05 — Entrada de turno registrada por cartão magnético (Portaria Norte).\n09h15 — Saída com furgão placa NM-448-K para manutenção de geradores no setor industrial nordeste (a 18 km da Central Ave SW).\n**11h42 — Assinatura de guia de recebimento de peças nº 88214** no balcão da distribuidora *High Desert Electric* (zona NE), autenticada por carimbo mecânico de horário e confirmada pelo supervisor de estoque.\n12h15 — Retorno registrado na Portaria Norte.\n\n*Nota adicional do RH:* Embora Garza tenha de fato discutido com a gerência do First Mesa National Bank dois meses atrás ao perder o contrato de manutenção, **sua presença comprovada a 18 km de distância às 11h42** — somada à grande tatuagem no antebraço direito (inexistente no assaltante sem camisa) — torna fisicamente impossível sua participação no assalto.",
+      "attachments": [
+        {
+          "id": "att-08-guia",
+          "kind": "documento",
+          "label": "Guia Carimbada #88214 — 11h42",
+          "caption": "Comprovante mecânico de entrega assinada por Victor Garza no setor nordeste no minuto exato do assalto."
+        }
+      ]
+    },
+    "09-SE": {
+      "id": "09-SE",
+      "addressCode": "09 SE",
+      "name": "Delegacia Central — Sala de Interrogatório",
+      "district": "SE",
+      "type": "institution",
+      "coordinates": [
+        72,
+        72
+      ],
+      "countsAsLead": true,
+      "docType": "depoimento",
+      "content": "TERMO DE INTERROGATÓRIO FD-302 — DALE RAY VANCE (05/09/1990, 01h00 às 01h40).\n\nApós ciência formal dos direitos constitucionais (Miranda), Dale Vance renunciou à presença de advogado e afirmou o seguinte:\n\n1. Está em Albuquerque há cerca de duas semanas dormindo em matagais perto da antiga *Pizza Palace* (NW 13th Street), e seguia a pé rumo à rodovia **I-40** para pegar carona de volta ao sul quando foi abordado.\n2. **Negou categoricamente frequentar a Central Avenue SW**, afirmando não pisar naquela região há meses e **nunca ter comido na Starlight Diner**.\n3. **Negou conhecer qualquer pessoa chamada Marcus Cole** e negou ter mantido acampamento na mata da 34th Street / Sandia Oaks.\n4. Sobre suas vestimentas, afirmou que viaja sem bagagem e que, sempre que precisa de roupas ou tênis limpos, **procura doações em igrejas locais** (como o **Abrigo da Igreja St. Jude — 10 NW**).\n5. Negou qualquer envolvimento no assalto ao banco e, questionado sobre as queimaduras recentes nas mãos, afirmou tratar-se apenas de **'intoxicação por cimento'** de um bico antigo — oferecendo-se para fazer teste no polígrafo.",
+      "attachments": [
+        {
+          "id": "att-09-miranda",
+          "kind": "documento",
+          "label": "Termo de Renúncia Miranda — 01h01",
+          "caption": "Assinado por Dale Vance antes do interrogatório de 40 minutos."
+        }
+      ]
+    },
+    "10-NW": {
+      "id": "10-NW",
+      "addressCode": "10 NW",
+      "name": "Abrigo da Igreja St. Jude (NW 13th St)",
+      "district": "NW",
+      "type": "informant",
+      "coordinates": [
+        38,
+        36
+      ],
+      "countsAsLead": true,
+      "docType": "relatorio_campo",
+      "content": "RELATÓRIO DE DILIGÊNCIA — ENTREVISTA COM COORDENADOR DO ABRIGO ST. JUDE (06/09/1990).\n\nSeguindo a declaração do detido sobre obter roupas em igrejas, a equipe procurou o coordenador de doações da St. Jude, localizada a poucos quarteirões do terreno da antiga *Pizza Palace*.\n\nO coordenador consultou o caderno de distribuição e confirmou que um andarilho alto e magro (identificado como **Dale Vance** pela foto de admissão) retirou ali, em **22/08**, um par de **tênis Reebok brancos de cano alto com frisos azuis** e uma calça de algodão xadrez.\n\nO detalhe decisivo ocorreu na manhã de **28/08** (dia seguinte ao assalto): o mesmo homem apareceu ofegante na porta dos fundos pedindo **pomada para queimaduras e gaze** para os dedos da mão esquerda, além de uma muda nova de calça jeans e tênis gastos. Mais tarde, o zelador encontrou na lixeira do pátio um saco plástico com cheiro forte de pólvora/fumaça e manchas rosadas no fundo.",
+      "attachments": [
+        {
+          "id": "att-10-caderno",
+          "kind": "documento",
+          "label": "Registro de Doações — 22/08 e 28/08",
+          "caption": "Confirma entrega do par de Reebok branco/azul antes do crime e pedido de pomada para queimadura no dia seguinte."
+        }
+      ]
+    }
+  },
+  "directory": [
+    {
+      "id": "dir-banco",
+      "name": "First Mesa National Bank (Central Ave)",
+      "category": "business",
+      "description": "Agência bancária alvo do assalto de 27/08",
+      "district": "SW",
+      "addressCode": "01 SW",
+      "locationId": "01-SW",
+      "aliases": [
+        "Banco",
+        "First Mesa",
+        "Central Ave",
+        "Gerente"
+      ]
+    },
+    {
+      "id": "dir-oitivas",
+      "name": "Central de Oitivas — Testemunhas do Banco",
+      "category": "institution",
+      "description": "Compilado oficial de depoimentos dos clientes e caixas presentes no assalto",
+      "district": "SW",
+      "addressCode": "02 SW",
+      "locationId": "02-SW",
+      "aliases": [
+        "Testemunhas",
+        "Clientes",
+        "Caixas",
+        "FD-302"
+      ]
+    },
+    {
+      "id": "dir-lab",
+      "name": "Laboratório Forense — Divisão Albuquerque",
+      "category": "institution",
+      "description": "Perícia química, espectrometria de corantes e análise de cena",
+      "district": "DT",
+      "addressCode": "03 DT",
+      "locationId": "03-DT",
+      "aliases": [
+        "Perícia",
+        "IML",
+        "Laudo",
+        "Tinta",
+        "Câmera"
+      ]
+    },
+    {
+      "id": "dir-bosque",
+      "name": "Bosque / Condomínio Sandia Oaks (34th St)",
+      "category": "business",
+      "description": "Área de mata na zona noroeste onde houve abordagem policial noturna",
+      "district": "NW",
+      "addressCode": "04 NW",
+      "locationId": "04-NW",
+      "aliases": [
+        "34th St",
+        "Sandia Oaks",
+        "Matagal",
+        "Patrulha"
+      ]
+    },
+    {
+      "id": "dir-cole",
+      "name": "Cole, Marcus",
+      "category": "person",
+      "description": "Funcionário de estoque e proprietário de Oldsmobile 98 abordado na 34th St",
+      "district": "NW",
+      "addressCode": "05 NW",
+      "locationId": "05-NW",
+      "aliases": [
+        "Marcus Cole",
+        "Oldsmobile",
+        "Motorista"
+      ]
+    },
+    {
+      "id": "dir-diner",
+      "name": "Starlight Diner (Central Avenue)",
+      "category": "business",
+      "description": "Lanchonete 24h na Central Avenue SW",
+      "district": "SW",
+      "addressCode": "06 SW",
+      "locationId": "06-SW",
+      "aliases": [
+        "Lanchonete",
+        "Restaurante",
+        "Starlight",
+        "Central Ave"
+      ]
+    },
+    {
+      "id": "dir-ncic",
+      "name": "Terminal NCIC / Registros do Condado",
+      "category": "institution",
+      "description": "Banco de dados de fichas criminais, identidades e sinais biométricos",
+      "district": "DT",
+      "addressCode": "07 DT",
+      "locationId": "07-DT",
+      "aliases": [
+        "NCIC",
+        "Fichas",
+        "Antecedentes",
+        "Detenção",
+        "Bernalillo"
+      ]
+    },
+    {
+      "id": "dir-garza",
+      "name": "Garza, Victor Manuel — Depósito Rio Grande",
+      "category": "person",
+      "description": "Ex-técnico de manutenção terceirizado do banco; hoje trabalha em logística",
+      "district": "NE",
+      "addressCode": "08 NE",
+      "locationId": "08-NE",
+      "aliases": [
+        "Victor Garza",
+        "Depósito Rio Grande",
+        "Logística",
+        "Técnico"
+      ]
+    },
+    {
+      "id": "dir-vance",
+      "name": "Vance, Dale Ray — Sala de Interrogatório",
+      "category": "person",
+      "description": "Detido na madrugada de 05/09 próximo ao acesso da rodovia I-40",
+      "district": "SE",
+      "addressCode": "09 SE",
+      "locationId": "09-SE",
+      "aliases": [
+        "Dale Vance",
+        "Interrogatório",
+        "Delegacia Central",
+        "I-40"
+      ]
+    },
+    {
+      "id": "dir-stjude",
+      "name": "Abrigo da Igreja St. Jude (NW 13th St)",
+      "category": "informant",
+      "description": "Centro comunitário de assistência e doação de vestuário próximo à antiga Pizza Palace",
+      "district": "NW",
+      "addressCode": "10 NW",
+      "locationId": "10-NW",
+      "aliases": [
+        "Igreja",
+        "St. Jude",
+        "Abrigo",
+        "NW 13th",
+        "Pizza Palace"
+      ]
+    }
+  ],
+  "newspaper": {
+    "publicationName": "Albuquerque Morning Tribune",
+    "date": "6 de Setembro de 1990",
+    "edition": "Edição da Manhã — Ano LXVIII, Nº 249",
+    "articles": [
+      {
+        "id": "art-policia-i40",
+        "section": "Polícia",
+        "headline": "Patrulhas intensificam abordagens na saída da I-40 após onda de furtos",
+        "subheadline": "Xerife do Condado de Bernalillo monitora acampamentos próximos à NW 13th Street",
+        "byline": "Por Elena Ortiz",
+        "body": "Equipes do gabinete do xerife ampliaram nesta semana o policiamento preventivo nos acessos da rodovia interestadual I-40 e nas áreas de mata próximas ao antigo terreno da Pizza Palace, na NW 13th Street.\n\nSegundo porta-voz do condado, dezenas de viajantes em trânsito montaram barracas improvisadas na região durante o fim do verão, e o abrigo da Igreja St. Jude registrou recorde na procura por roupas e calçados doados nos últimos quinze dias. Na noite de ontem, um suspeito que tentava pegar carona rumo ao sul foi detido para averiguação e encaminhado à Delegacia Central."
+      },
+      {
+        "id": "art-economia-capsulas",
+        "section": "Economia",
+        "headline": "Bancos do Novo México adotam nova geração de cápsulas térmicas de segurança",
+        "subheadline": "Dispositivos disparam fumaça vermelha a 200 °C segundos após deixarem a agência",
+        "byline": "Por David Mercer",
+        "body": "Agências filiadas ao FDIC em Albuquerque passaram a substituir antigos pacotes de tinta líquida por cápsulas pirotécnicas compactas do lote MAAQ-90, ocultadas em maços de notas de menor valor.\n\nAcionado por um transmissor instalado na porta principal da agência, o dispositivo gera fumaça vermelha densa em menos de quinze segundos após o assaltante cruzar o estacionamento. Especialistas em segurança bancária alertam que o composto atinge cerca de 200 graus Celsius durante a queima, manchando permanentemente tecidos e causando queimaduras imediatas na pele caso alguém tente retirar as cédulas da bolsa sem proteção."
+      },
+      {
+        "id": "art-cidade-obras",
+        "section": "Cidade",
+        "headline": "Obras de drenagem interditam duas faixas na Central Avenue no setor sudoeste",
+        "subheadline": "Tráfego lento entre as 10h e as 15h deve seguir até meados de setembro",
+        "byline": "Redação Local",
+        "body": "Motoristas que circulam pelo trecho comercial da Central Avenue SW precisam redobrar a paciência nesta semana. A prefeitura isolou duas faixas próximas ao complexo comercial do Dollar Mart para troca de tubulação pluvial, provocando retenções severas no fim da manhã.\n\nComerciantes da avenida reclamam da queda no movimento de estacionamento, enquanto funcionários de agências e lanchonetes da região têm deixado seus carros em ruas transversais e seguido a pé pelo corredor comercial."
+      }
+    ]
+  },
+  "solution": {
+    "summary": "O assalto ao First Mesa National Bank em 27/08/1990 foi executado solitariamente por Dale Ray Vance. Dias antes do crime, Vance obteve um par de tênis Reebok brancos de cano alto com frisos azuis e calças xadrez no Abrigo da Igreja St. Jude (10 NW). Durante a fuga a pé pelo estacionamento (escolhida devido ao congestionamento na Central Ave), a cápsula térmica de segurança MAAQ-90B explodiu dentro da bolsa, liberando fumaça vermelha e queimando suas mãos ao tentar salvar o dinheiro.\n\nVance escondeu o dinheiro manchado e a calça xadrez no matagal próximo ao Sandia Oaks (04 NW). À noite, pediu carona ao conhecido Marcus Cole para recuperar parte do valor, mas fugiu no escuro quando a patrulha apareceu. Ao ser detido tentando deixar a cidade pela I-40 em 05/09, Vance mentiu em interrogatório negando frequentar a Central Ave e conhecer Cole, e deu desculpas contraditórias para as queimaduras nas mãos ('frigideira' na lanchonete, 'cimento' na prisão). O cruzamento entre as testemunhas do banco (altura 1,88m, sem camisa, cicatriz de vacina no ombro esquerdo, Reebok branco/azul), o laudo forense da cápsula térmica, o reconhecimento fotográfico na Starlight Diner e a ficha NCIC fecha o inquérito.\n\nMarcus Cole é inocente (seu biotipo é incompatível com todos os relatos do banco e seu álibi em casa às 11h40 foi confirmado), e o ex-técnico Victor Garza também é descartado (possui grande tatuagem no antebraço direito e assinou guia mecânica de entrega a 18 km do banco às 11h42).",
+    "masterPath": [
+      {
+        "locationId": "02-SW",
+        "reason": "Filtra as divergências iniciais e estabelece o perfil físico sólido do assaltante: branco, ~1,88m, sem camisa, sem tatuagens, Reebok branco/azul e cicatriz de vacina no ombro esquerdo."
+      },
+      {
+        "locationId": "03-DT",
+        "reason": "Liga quimicamente o dinheiro manchado da mata ao banco e revela o indício físico decisivo: a cápsula térmica a 200 °C provoca queimaduras nas mãos."
+      },
+      {
+        "locationId": "04-NW",
+        "reason": "Recupera a calça xadrez descartada, o dinheiro manchado e conecta o acampamento na 34th Street ao conhecido chamado 'Dale'."
+      },
+      {
+        "locationId": "06-SW",
+        "reason": "Conecta o apelido 'Dale' e os tênis Reebok brancos à queimadura recente no polegar esquerdo e fornece o reconhecimento fotográfico oficial de Dale Vance."
+      },
+      {
+        "locationId": "07-DT",
+        "reason": "Fecha o inquérito em uma única consulta: confirma cicatriz de vacina + queimaduras nas mãos na ficha de Dale Vance, descarta Marcus Cole pelo biotipo e descarta Victor Garza pela tatuagem no antebraço."
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-autoria",
+        "tier": "primary",
+        "prompt": "Quem executou o assalto ao First Mesa National Bank em 27/08/1990?",
+        "weight": 40,
+        "type": "single_choice",
+        "options": [
+          {
+            "id": "a",
+            "label": "Marcus Cole, o motorista abordado no matagal"
+          },
+          {
+            "id": "b",
+            "label": "Dale Ray Vance, detido próximo ao acesso da I-40"
+          },
+          {
+            "id": "c",
+            "label": "Victor Manuel Garza, o ex-técnico de manutenção do banco"
+          },
+          {
+            "id": "d",
+            "label": "Uma dupla formada por Marcus Cole e Victor Garza"
+          }
+        ],
+        "correctOptionId": "b",
+        "expectedAnswer": "Dale Ray Vance.",
+        "explanation": "Dale Vance corresponde integralmente à descrição física unânime das testemunhas (1,88m, branco, magro, cicatriz de vacina no ombro esquerdo, sem tatuagens), foi reconhecido por foto na Starlight Diner com tênis Reebok brancos e apresentou queimaduras nas mãos compatíveis com a cápsula térmica detonada na fuga."
+      },
+      {
+        "id": "q-contradicao",
+        "tier": "primary",
+        "prompt": "Qual conjunto de evidências conecta diretamente Dale Vance à fuga e derruba sua versão?",
+        "weight": 30,
+        "type": "single_choice",
+        "options": [
+          {
+            "id": "a",
+            "label": "Suas impressões digitais foram encontradas na carcaça da câmera de segurança do banco"
+          },
+          {
+            "id": "b",
+            "label": "A cápsula térmica MAAQ-90B causa queimaduras a 200 °C, explicando as lesões nas mãos sobre as quais ele deu versões contraditórias ('frigideira' e 'cimento'), somadas à cicatriz de vacina e ao reconhecimento na Central Ave que ele negou frequentar"
+          },
+          {
+            "id": "c",
+            "label": "O dinheiro manchado de vermelho foi encontrado no porta-malas do carro dele na I-40"
+          },
+          {
+            "id": "d",
+            "label": "Ele confessou o crime após falhar no teste do polígrafo na Delegacia Central"
+          }
+        ],
+        "correctOptionId": "b",
+        "expectedAnswer": "As queimaduras nas mãos compatíveis com a cápsula térmica de 200 °C (com justificativas contraditórias entre a lanchonete e a delegacia), a cicatriz de vacina no ombro esquerdo e o reconhecimento na Starlight Diner desmentindo que não frequentava a Central Ave.",
+        "explanation": "O laudo forense (03 DT) explica o mecanismo térmico das lesões nas mãos; na lanchonete (06 SW) ele culpou uma frigideira, na prisão (07 DT / 09 SE) culpou cimento e ainda negou conhecer a Central Ave ou Marcus Cole."
+      },
+      {
+        "id": "q-marcus-cole",
+        "tier": "primary",
+        "prompt": "Por que Marcus Cole, mesmo abordado no matagal próximo ao dinheiro manchado, pode ser descartado como o assaltante do banco?",
+        "weight": 30,
+        "type": "single_choice",
+        "options": [
+          {
+            "id": "a",
+            "label": "Porque ele estava trabalhando no turno da manhã na hora do assalto"
+          },
+          {
+            "id": "b",
+            "label": "Porque o assalto ocorreu à noite enquanto ele estava na igreja"
+          },
+          {
+            "id": "c",
+            "label": "Porque seu biotipo e cor da pele (homem negro, 92 kg) são incompatíveis com todos os relatos presenciais do banco, além de ter álibi confirmado em casa às 11h40 e apenas ter dado uma carona noturna a Dale"
+          },
+          {
+            "id": "d",
+            "label": "Porque as notas encontradas no matagal pertenciam a outro assalto em outro estado"
+          }
+        ],
+        "correctOptionId": "c",
+        "expectedAnswer": "Marcus Cole é um homem negro de 92 kg (incompatível com o assaltante branco e magro descrito pelas 7 testemunhas), tem álibi confirmado em casa às 11h40 pela esposa e por uma vizinha, e estava no mato apenas aguardando o pagamento de US$ 10 de uma carona.",
+        "explanation": "O cruzamento entre as testemunhas do banco (02 SW), a ficha NCIC (07 DT) e o depoimento confirmado de Cole (05 NW) elimina completamente sua participação no assalto."
+      },
+      {
+        "id": "q-bonus-garza",
+        "tier": "bonus",
+        "prompt": "Por que o ex-técnico de manutenção do banco, Victor Garza, deve ser descartado da investigação?",
+        "weight": 20,
+        "type": "self_evaluated",
+        "expectedAnswer": "Garza tem uma grande tatuagem de águia no antebraço direito (inexistente no assaltante sem camisa) e tem álibi documental comprovado: assinou uma guia carimbada de recebimento de peças às 11h42 a 18 km do banco.",
+        "explanation": "Apesar de conhecer o banco e ter discutido com a gerência, tanto a ficha biométrica no NCIC (07 DT) quanto o registro de entregas do Depósito Rio Grande (08 NE) provam que ele não poderia ser o assaltante."
+      }
+    ]
+  }
+}
