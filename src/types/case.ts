@@ -94,6 +94,8 @@ export interface NewspaperArticle {
   subheadline?: string;
   byline?: string;
   body: string;
+  imageUrl?: string;
+  imageCaption?: string;
 }
 
 export interface CaseNewspaper {

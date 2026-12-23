@@ -361,6 +361,12 @@ export function validateCasePackage(raw: unknown): ValidationResult {
         if (article.byline !== undefined && typeof article.byline !== 'string') {
           errors.push(`${prefix}.byline: deve ser string quando informado.`);
         }
+        if (article.imageUrl !== undefined && typeof article.imageUrl !== 'string') {
+          errors.push(`${prefix}.imageUrl: deve ser string quando informado.`);
+        }
+        if (article.imageCaption !== undefined && typeof article.imageCaption !== 'string') {
+          errors.push(`${prefix}.imageCaption: deve ser string quando informado.`);
+        }
       });
     }
   }

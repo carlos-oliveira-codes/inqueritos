@@ -1,6 +1,7 @@
 import React from 'react';
 import { Paper, Stamp } from '../paper';
-import { renderInline, splitParagraphs } from '../RichText';
+import { splitParagraphs } from '../RichText';
+import { GlossaryInline } from '../GlossaryText';
 import { LOCATION_TYPE_LABELS } from '../../utils/text';
 import { buildProtocol, type DocumentProps } from './docUtils';
 
@@ -20,6 +21,7 @@ const Row: React.FC<{ label: string; value: React.ReactNode; mono?: boolean }> =
 /** Documento forense estruturado: identificação do exame, constatações numeradas, cadeia de custódia. */
 export const LaudoPericialDoc: React.FC<DocumentProps> = ({ location, meta, visitNumber }) => {
   const paragraphs = splitParagraphs(location.content);
+  const seenGlossary = new Set<string>();
   const attachmentCount = location.attachments?.length ?? 0;
 
   return (
@@ -59,7 +61,7 @@ export const LaudoPericialDoc: React.FC<DocumentProps> = ({ location, meta, visi
             <li key={index} className="grid grid-cols-[2.5rem_1fr] gap-1 border-b border-paper-rule/70 pb-3 last:border-b-0">
               <span className="font-mono text-xs font-semibold text-steel">2.{index + 1}</span>
               <p className="whitespace-pre-line text-[1.03rem] leading-[1.75] text-ink">
-                {renderInline(paragraph, 'ink')}
+                <GlossaryInline text={paragraph} tone="ink" seenIds={seenGlossary} />
               </p>
             </li>
           ))}

@@ -11,7 +11,7 @@ import type { CasePackage } from '../types/case';
 import type { CaseSession } from '../types/session';
 import { DIFFICULTY_LABELS, LOCATION_TYPE_LABELS } from '../utils/text';
 import { FormField, Paper, Stamp } from '../components/paper';
-import { RichText } from '../components/RichText';
+import { GlossaryText } from '../components/GlossaryText';
 
 interface BriefingViewProps {
   caseData: CasePackage;
@@ -113,7 +113,7 @@ export const BriefingView: React.FC<BriefingViewProps> = ({
               </div>
 
               <div className="mt-5">
-                <RichText text={meta.briefing} tone="ink" className="text-[1.04rem] leading-[1.82] text-ink" />
+                <GlossaryText text={meta.briefing} tone="ink" className="text-[1.04rem] leading-[1.82] text-ink" />
               </div>
 
               {/* Ações principais sobre a folha */}

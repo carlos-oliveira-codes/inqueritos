@@ -37,7 +37,7 @@ export const OfficeDossierDrawer: React.FC<OfficeDossierDrawerProps> = ({
           Selecione um Escritório
         </p>
         <p className="mt-1 font-mono text-xs leading-relaxed text-parchment-400">
-          Clique em uma cidade no mapa dos EUA ou na tabela abaixo para inspecionar o dossiê regional.
+          Toque em uma cidade ou estado no mapa dos EUA para inspecionar o dossiê regional.
         </p>
       </aside>
     );

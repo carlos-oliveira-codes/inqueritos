@@ -1,11 +1,13 @@
 import React from 'react';
-import { renderInline, splitParagraphs } from '../RichText';
+import { splitParagraphs } from '../RichText';
+import { GlossaryInline } from '../GlossaryText';
 import { LOCATION_TYPE_LABELS } from '../../utils/text';
 import { buildProtocol, type DocumentProps } from './docUtils';
 
 /** Consulta ao terminal do sistema policial: sem papel, tela escura monoespaçada. */
 export const RegistroDigitalDoc: React.FC<DocumentProps> = ({ location, meta }) => {
   const paragraphs = splitParagraphs(location.content);
+  const seenGlossary = new Set<string>();
   const fields: Array<[string, string]> = [
     ['CONSULTA', buildProtocol(meta, location).replace('PROT. ', '')],
     ['DATA', meta.displayDate],
@@ -42,7 +44,9 @@ export const RegistroDigitalDoc: React.FC<DocumentProps> = ({ location, meta }) 
               className="grid grid-cols-[1.25rem_1fr] whitespace-pre-line text-[0.95rem] leading-[1.8] text-parchment-100"
             >
               <span className="select-none text-brass-400">&gt;</span>
-              <span>{renderInline(paragraph, 'terminal')}</span>
+              <span>
+                <GlossaryInline text={paragraph} tone="terminal" seenIds={seenGlossary} />
+              </span>
             </p>
           ))}
         </div>

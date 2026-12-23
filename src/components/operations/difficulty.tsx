@@ -44,7 +44,7 @@ export const DifficultySeal: React.FC<{
   size?: number;
   muted?: boolean;
   className?: string;
-}> = ({ difficulty, size = 28, muted = false, className = '' }) => {
+}> = ({ difficulty, size, muted = false, className = '' }) => {
   const { chevrons, hex } = DIFFICULTY_STYLE[difficulty];
   const offsets = chevrons === 1 ? [0] : chevrons === 2 ? [-2.6, 2.6] : [-4.6, 0, 4.6];
   return (

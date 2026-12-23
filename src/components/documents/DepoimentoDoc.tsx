@@ -1,11 +1,13 @@
 import React from 'react';
 import { FormField, Paper, Stamp } from '../paper';
-import { renderInline, splitParagraphs } from '../RichText';
+import { splitParagraphs } from '../RichText';
+import { GlossaryInline } from '../GlossaryText';
 import { buildProtocol, pad2, type DocumentProps } from './docUtils';
 
 /** Transcrição oficial de oitiva: protocolo, linhas numeradas e carimbo ANEXADO AOS AUTOS. */
 export const DepoimentoDoc: React.FC<DocumentProps> = ({ location, meta, visitNumber }) => {
   const paragraphs = splitParagraphs(location.content);
+  const seenGlossary = new Set<string>();
 
   return (
     <Paper clip className="px-5 pb-8 pt-9 sm:px-9">
@@ -41,7 +43,7 @@ export const DepoimentoDoc: React.FC<DocumentProps> = ({ location, meta, visitNu
               {pad2(index + 1)}
             </span>
             <p className="whitespace-pre-line font-mono text-[0.95rem] leading-[1.85] text-ink">
-              {renderInline(paragraph, 'ink')}
+              <GlossaryInline text={paragraph} tone="ink" seenIds={seenGlossary} />
             </p>
           </li>
         ))}

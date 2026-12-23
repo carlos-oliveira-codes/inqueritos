@@ -75,7 +75,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               Sistema de Investigação
             </p>
             <h1 className="mt-0.5 font-display text-2xl font-bold uppercase tracking-[0.06em] text-parchment-50">
-              Sherlock Digital
+              INQUÉRITOS
             </h1>
           </div>
 
@@ -205,7 +205,9 @@ export const AppShell: React.FC<AppShellProps> = ({
               <ArrowLeft className="h-4 w-4" />
             </button>
             <div className="min-w-0">
-              <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
+              <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em]">
+                <span className="font-semibold text-steel-400">INQUÉRITOS</span>
+                <span className="text-asphalt-600">·</span>
                 <span className="font-semibold text-brass-400">{meta.caseNumber}</span>
                 <span className="text-asphalt-600">|</span>
                 <span className={overPar ? 'text-crimson-400' : 'text-parchment-200'}>

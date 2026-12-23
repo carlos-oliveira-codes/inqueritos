@@ -1,4 +1,4 @@
-# Status do Projeto — Sherlock Digital
+# Status do Projeto — INQUÉRITOS
 
 Acompanhamento das fases de desenvolvimento do MVP e evolução futura.
 
@@ -53,6 +53,12 @@ Direção de arte em [docs/DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md). Mesa grafite +
   - [x] Redesenhar **Briefing** (`src/pages/BriefingView.tsx`) como capa de pasta de inquérito em papel kraft + folha de abertura em sulfite com clipe, protocolo e área inferior integrando Linha do Tempo de Visitas e Caderno do Investigador em bloco pautado (`paper-ruled`)
   - [x] Redesenhar **Diretório** (`src/pages/DirectoryView.tsx`) como terminal policial utilitário em tabela (`asphalt-900`, `IBM Plex Mono`, colunas `CÓD | NOME / REGISTRO | CATEGORIA | DISTRITO | AÇÃO`, barra `CONSULTA >` e destaque lateral amarelo `tape`), alinhando também os modais de confirmação (`ConfirmVisitModal.tsx` e `ConfirmResetModal.tsx`)
   - [x] Redesenhar **Relatório Final** (`src/pages/ReportView.tsx`) como formulário oficial de encerramento em papel sulfite com campos técnicos no topo, questionário estruturado e carimbos físicos (`ENCERRADO`, `APROVADO` / `REVISÃO NECESSÁRIA`) no comparativo com `masterPath`
+- [x] **Polimento Pós-Playtest (Identidade INQUÉRITOS, Mobile, Glossário, Imagens e Correção Objetiva)**
+  - [x] Renomear o projeto e toda a interface/documentação/manifesto (`public/manifest.webmanifest`) de *Sherlock Digital* para **INQUÉRITOS**
+  - [x] Limpar a Central de Operações (`OperationsScreen.tsx` / `UsMapBoard.tsx`): removida a tabela `Índice de Escritórios` e eliminada a largura fixa/rolagem horizontal (`min-w-[560px]`), escalando o SVG 100% dentro da tela mobile com marcadores/rótulos proporcionais sem sobreposição entre Boston e Nova York
+  - [x] Implementar **Glossário Policial na primeira aparição** (`src/data/glossary.ts` + `src/components/GlossaryText.tsx`) para 13 termos investigativos e variações, integrado ao Briefing, aos 5 `docType` de documentos e ao Jornal com sublinhado pontilhado + `?` abrindo nota de rodapé diegética
+  - [x] Implementar suporte completo a imagens: campos opcionais `newspaper.articles[].imageUrl` e `imageCaption` documentados e validados (`schemaVersion: "1.0"`), fotografias de imprensa P&B no `NewspaperView.tsx`, miniaturas estilizadas por `kind` (`foto`, `croqui`, `documento`, `objeto`) em `Attachments.tsx` e **Lightbox / Mesa de Inspeção** (`src/components/ImageLightbox.tsx`) com zoom (`+` / `-` / `Resetar`) e arraste
+  - [x] Converter a questão bônus `q-bonus-garza` de `abq-90-01-fumaca-vermelha.json` para `single_choice` (4 alternativas, 20 pts) e registrar em `docs/SPEC.md` que o padrão oficial de **INQUÉRITOS** é correção **100% objetiva**
 - [ ] Self-host das fontes (movido para a Fase 3 / PWA offline)
 
 ## Fase 3 — Mapa Avançado, Arte das Cidades e PWA Offline `⏳ Pendente`

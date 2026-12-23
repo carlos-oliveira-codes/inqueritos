@@ -1,6 +1,6 @@
 # Schema de Dados de Caso (`schemaVersion: "1.0"`)
 
-Este documento define os formatos JSON oficiais do **Sherlock Digital**, em **dois níveis**:
+Este documento define os formatos JSON oficiais do **INQUÉRITOS**, em **dois níveis**:
 
 1. **Catálogo** (`public/cases/catalog.json`) — lista de escritórios de campo (cidades dos EUA) e dos casos vinculados a cada um. Alimenta a Central de Operações (mapa dos EUA). Ver [Seção 0](#0-catálogo-de-casos-catalogjson).
 2. **Pacote de caso** (`public/cases/<arquivo>.json`) — um caso individual (`schemaVersion: "1.0"`). Ver Seções 1 a 4. O formato de cada caso **permanece inalterado**; o catálogo apenas o referencia por `filePath`.
@@ -228,6 +228,8 @@ Array de entradas públicas disponíveis na busca do Diretório. Pode haver mais
 | `subheadline` | `string` | Não | Linha fina / subtítulo. |
 | `byline` | `string` | Não | Assinatura do repórter ou correspondente. |
 | `body` | `string` | Sim | Corpo da notícia (suporta `\n\n` para parágrafos). |
+| `imageUrl` | `string` | Não | URL ou caminho de fotografia da matéria. Quando presente, renderizada no jornal com tratamento P&B de imprensa e ampliação ao clicar. |
+| `imageCaption` | `string` | Não | Legenda impressa abaixo da fotografia da matéria. |
 
 ---
 
@@ -273,6 +275,7 @@ Ao carregar o arquivo de um caso (via catálogo), a aplicação deve validar:
 8. Recomenda-se que a soma dos pesos (`weight`) das perguntas com `tier === "primary"` seja igual a `meta.masterDetective.targetScore` (ex.: `100`).
 9. Se `locations[].docType` for informado, deve ser um dos cinco valores listados na Seção 2.2.
 10. Se `locations[].attachments` for informado, deve ser um array de objetos com `id` (único no local), `kind` válido e `label` não vazio; `caption` e `imageUrl`, quando presentes, devem ser strings.
+11. Se `newspaper.articles[].imageUrl` ou `imageCaption` forem informados, devem ser strings.
 
 ---
 
@@ -292,7 +295,7 @@ Ao carregar o arquivo de um caso (via catálogo), a aplicação deve validar:
     "difficulty": "iniciante",
     "estimatedMinutes": 5,
     "language": "pt-BR",
-    "author": "Equipe Sherlock Digital",
+    "author": "Equipe INQUÉRITOS",
     "briefing": "Uma carta diplomática selada sumiu da escrivaninha de Lorde Aldridge durante um chá da tarde. Apenas o mordomo e o mensageiro entraram no escritório antes de o sumiço ser notado.",
     "startingLocationId": "01-WC",
     "map": {

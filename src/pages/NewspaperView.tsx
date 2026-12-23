@@ -5,11 +5,14 @@ import {
   ChevronDown,
   ChevronUp,
   Info,
+  ZoomIn,
 } from 'lucide-react';
 import type { CaseNewspaper, NewspaperArticle } from '../types/case';
 import type { CaseSession } from '../types/session';
 import { Paper, Stamp } from '../components/paper';
-import { renderInline, splitParagraphs } from '../components/RichText';
+import { splitParagraphs } from '../components/RichText';
+import { GlossaryInline } from '../components/GlossaryText';
+import { ImageLightbox, type LightboxImage } from '../components/ImageLightbox';
 
 interface NewspaperViewProps {
   newspaper: CaseNewspaper;
@@ -24,6 +27,8 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
   onToggleReadArticle,
   onToggleStarArticle,
 }) => {
+  const [inspectingPhoto, setInspectingPhoto] = useState<LightboxImage | null>(null);
+
   const sections = useMemo(() => {
     const seen = new Set<string>();
     const list: string[] = [];
@@ -84,6 +89,9 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  // Rastreador único para toda a edição do jornal (destaca só a primeira aparição de cada termo)
+  const seenGlossary = new Set<string>();
+
   return (
     <div className="space-y-5">
       {/* Desk Utility Strip (above the physical broadsheet) */}
@@ -95,7 +103,10 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
           </span>
           <span className="hidden text-asphalt-600 sm:inline">|</span>
           <span className="text-parchment-300">
-            Lidos: <strong className="text-parchment-50">{readCount}/{newspaper.articles.length}</strong>
+            Lidos:{' '}
+            <strong className="text-parchment-50">
+              {readCount}/{newspaper.articles.length}
+            </strong>
           </span>
           {starredCount > 0 && (
             <>
@@ -151,7 +162,6 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
             Edição Impressa · Recorte de Arquivo
           </p>
 
-          {/* Upper double rule */}
           <div className="mt-2.5 border-t border-ink pt-[2px]">
             <div className="border-t-2 border-ink" />
           </div>
@@ -160,7 +170,6 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
             {newspaper.publicationName}
           </h2>
 
-          {/* Lower double rule enclosing dateline */}
           <div className="border-t-2 border-ink pt-[2px]">
             <div className="border-t border-ink" />
           </div>
@@ -182,7 +191,6 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
 
             return (
               <section key={sectionName} className="space-y-5">
-                {/* Section Banner Rule */}
                 <div className="flex items-center gap-3">
                   <span className="bg-ink px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-paper-sulfite">
                     {sectionName}
@@ -190,7 +198,6 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
                   <div className="h-[2px] flex-1 border-y border-ink/50" />
                 </div>
 
-                {/* Articles: 2-column grid for multi-article sections, or full broadsheet with 2-column body for single story */}
                 <div
                   className={
                     isSingleArticle
@@ -203,6 +210,9 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
                     const isRead = session.readArticleIds.includes(article.id);
                     const isStarred = session.starredArticleIds.includes(article.id);
                     const paragraphs = splitParagraphs(article.body);
+                    const hasPhoto = Boolean(
+                      article.imageUrl && article.imageUrl.trim().length > 0
+                    );
 
                     return (
                       <article
@@ -215,7 +225,6 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
                             : 'border-b border-ink/20 pb-6 last:border-b-0'
                         }`}
                       >
-                        {/* Top Stamps & Collapse Toggle */}
                         <div className="flex items-start justify-between gap-3">
                           <button
                             type="button"
@@ -246,7 +255,6 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
                             )}
                           </button>
 
-                          {/* Physical Stamps & Expand Control */}
                           <div className="flex shrink-0 flex-col items-end gap-1.5">
                             <div className="flex flex-wrap items-center justify-end gap-1.5">
                               {isRead && (
@@ -288,9 +296,51 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
                           </div>
                         </div>
 
-                        {/* Article Body in Readable Newsprint Serif (2 columns on desktop for single-story feature) */}
                         {isExpanded && (
                           <div className="mt-4 border-t border-ink/25 pt-4">
+                            {/* Fotografia de Imprensa P&B (opcional, integrada à coluna e clicável) */}
+                            {hasPhoto && article.imageUrl && (
+                              <figure className="mb-5 border border-ink/60 bg-paper-kraft/35 p-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setInspectingPhoto({
+                                      src: article.imageUrl!,
+                                      label: article.headline,
+                                      caption: article.imageCaption,
+                                      badge: `${newspaper.publicationName.toUpperCase()} · ${article.section.toUpperCase()}`,
+                                      variant: 'press',
+                                    })
+                                  }
+                                  className="group relative block w-full cursor-pointer overflow-hidden border border-ink/40 bg-asphalt-950 focus:outline-none"
+                                  aria-label={`Ampliar fotografia da matéria: ${article.headline}`}
+                                >
+                                  <img
+                                    src={article.imageUrl}
+                                    alt={article.imageCaption ?? article.headline}
+                                    loading="lazy"
+                                    className="max-h-72 w-full object-cover grayscale contrast-[1.28] brightness-[0.95] transition-transform duration-200 group-hover:scale-[1.02]"
+                                  />
+                                  {/* Granulação sutil de impressão de jornal */}
+                                  <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 opacity-35 mix-blend-multiply"
+                                    style={{ backgroundImage: 'var(--noise-paper)' }}
+                                  />
+                                  <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 border border-brass-400/80 bg-asphalt-950/90 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-brass-300 transition group-hover:bg-brass-500 group-hover:text-ink">
+                                    <ZoomIn className="h-3 w-3" />
+                                    Ampliar Foto
+                                  </span>
+                                </button>
+                                {article.imageCaption && (
+                                  <figcaption className="mt-2 border-t border-ink/20 pt-1.5 font-serif text-xs italic leading-snug text-ink-soft">
+                                    {article.imageCaption}
+                                  </figcaption>
+                                )}
+                              </figure>
+                            )}
+
+                            {/* Corpo da matéria com glossário na primeira aparição */}
                             <div
                               className={`space-y-3.5 font-serif text-[1.04rem] leading-[1.78] text-ink ${
                                 isSingleArticle
@@ -307,7 +357,11 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
                                       : ''
                                   }`}
                                 >
-                                  {renderInline(paragraph, 'ink')}
+                                  <GlossaryInline
+                                    text={paragraph}
+                                    tone="ink"
+                                    seenIds={seenGlossary}
+                                  />
                                 </p>
                               ))}
                             </div>
@@ -363,6 +417,8 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
           <span>Impresso e anexado ao inquérito</span>
         </footer>
       </Paper>
+
+      <ImageLightbox image={inspectingPhoto} onClose={() => setInspectingPhoto(null)} />
     </div>
   );
 };

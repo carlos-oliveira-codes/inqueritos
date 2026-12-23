@@ -1,8 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { AlertCircle, Lock, Radio, RefreshCw } from 'lucide-react';
+import { AlertCircle, Radio, RefreshCw } from 'lucide-react';
 import type { CaseCatalog, CaseProgress, CatalogCase, FieldOffice } from '../types/catalog';
 import { SvgDefs } from '../components/paper';
-import { DIFFICULTY_STYLE, DifficultySeal } from '../components/operations/difficulty';
 import {
   type OfficeMarkerState,
   UsMapBoard,
@@ -108,8 +107,8 @@ export const OperationsScreen: React.FC<OperationsScreenProps> = ({
               <Radio className="h-3.5 w-3.5 text-brass-400" />
               Central de Operações · Divisão de Investigação
             </p>
-            <h1 className="mt-1 font-display text-2xl font-bold uppercase tracking-[0.06em] text-parchment-50 sm:text-3xl">
-              Sherlock Digital
+            <h1 className="mt-1 font-display text-2xl font-bold uppercase tracking-[0.08em] text-parchment-50 sm:text-3xl">
+              INQUÉRITOS
             </h1>
           </div>
 
@@ -141,7 +140,7 @@ export const OperationsScreen: React.FC<OperationsScreenProps> = ({
       </header>
 
       {/* Main Operations Desk */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
         {catalogLoading && (
           <div className="border border-asphalt-700 bg-asphalt-900 p-10 text-center font-mono text-xs uppercase tracking-[0.18em] text-parchment-300">
             Carregando mapa tático e catálogo de operações…
@@ -169,7 +168,7 @@ export const OperationsScreen: React.FC<OperationsScreenProps> = ({
                 <button
                   type="button"
                   onClick={onRetryCatalog}
-                  className="mt-3 inline-flex items-center gap-2 border border-brass-500/60 bg-brass-500/10 px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-brass-300 hover:bg-brass-500/20"
+                  className="mt-3 inline-flex cursor-pointer items-center gap-2 border border-brass-500/60 bg-brass-500/10 px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-brass-300 hover:bg-brass-500/20"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Tentar novamente
@@ -181,8 +180,8 @@ export const OperationsScreen: React.FC<OperationsScreenProps> = ({
 
         {!catalogLoading && catalog && (
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_390px]">
-            {/* Left column: US Tactical Map + Accessible Terminal Index */}
-            <div className="space-y-5">
+            {/* Left column: US Tactical Map (navigation directly on the map) */}
+            <div className="space-y-4">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
                   <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-brass-400">
@@ -193,7 +192,7 @@ export const OperationsScreen: React.FC<OperationsScreenProps> = ({
                   </h2>
                 </div>
                 <p className="font-mono text-[11px] text-parchment-400">
-                  Selecione qualquer região para abrir o dossiê
+                  Toque em uma cidade ou estado no mapa para abrir o dossiê
                 </p>
               </div>
 
@@ -203,102 +202,6 @@ export const OperationsScreen: React.FC<OperationsScreenProps> = ({
                 markerStates={markerStates}
                 onSelect={handleSelectOffice}
               />
-
-              {/* Accessible Terminal Table of Offices */}
-              <section
-                aria-label="Índice de escritórios de campo"
-                className="border border-asphalt-700 bg-asphalt-900"
-              >
-                <div className="flex items-center justify-between border-b border-asphalt-700 bg-asphalt-850 px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-steel-400">
-                  <span>Índice de Escritórios</span>
-                  <span className="text-parchment-400">Acesso direto</span>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left font-mono text-xs">
-                    <thead>
-                      <tr className="border-b border-asphalt-700 text-[10px] uppercase tracking-[0.14em] text-parchment-400">
-                        <th className="px-3.5 py-2.5 font-medium">Cidade</th>
-                        <th className="hidden px-3 py-2.5 font-medium sm:table-cell">
-                          Escritório
-                        </th>
-                        <th className="px-3 py-2.5 font-medium">Dificuldade</th>
-                        <th className="px-3.5 py-2.5 text-right font-medium">Situação</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-asphalt-700/80">
-                      {catalog.offices.map((office) => {
-                        const isSelected = office.id === effectiveSelectedId;
-                        const diff = DIFFICULTY_STYLE[office.difficulty];
-                        const mState = markerStates[office.id];
-                        const availCount = office.cases.filter(
-                          (c) => c.status === 'available'
-                        ).length;
-
-                        return (
-                          <tr
-                            key={office.id}
-                            onClick={() => handleSelectOffice(office.id)}
-                            className={`cursor-pointer transition ${
-                              isSelected
-                                ? 'bg-asphalt-850 text-parchment-50'
-                                : 'text-parchment-200 hover:bg-asphalt-850/60'
-                            }`}
-                          >
-                            <td className="relative px-3.5 py-2.5 font-semibold">
-                              {isSelected && (
-                                <span className="absolute inset-y-0 left-0 w-1 bg-brass-500" />
-                              )}
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleSelectOffice(office.id);
-                                }}
-                                className="text-left focus:outline-none"
-                              >
-                                {office.city},{' '}
-                                <span className="text-parchment-400">{office.state}</span>
-                              </button>
-                            </td>
-                            <td className="hidden px-3 py-2.5 text-parchment-300 sm:table-cell">
-                              {office.fieldOffice}
-                            </td>
-                            <td className="px-3 py-2.5">
-                              <span
-                                className={`inline-flex items-center gap-1.5 uppercase ${diff.textClass}`}
-                              >
-                                <DifficultySeal difficulty={office.difficulty} size={16} />
-                                {diff.label}
-                              </span>
-                            </td>
-                            <td className="px-3.5 py-2.5 text-right">
-                              {mState === 'sealed' ? (
-                                <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-parchment-400">
-                                  <Lock className="h-3 w-3" />
-                                  Em preparação
-                                </span>
-                              ) : mState === 'done' ? (
-                                <span className="border border-steel-400/50 px-1.5 py-0.5 text-[10px] uppercase text-steel-400">
-                                  Concluído
-                                </span>
-                              ) : mState === 'in_progress' ? (
-                                <span className="border border-brass-500/60 bg-brass-500/10 px-1.5 py-0.5 text-[10px] uppercase text-brass-300">
-                                  Em andamento
-                                </span>
-                              ) : (
-                                <span className="text-[10px] uppercase text-brass-300">
-                                  {availCount} {availCount === 1 ? 'caso ativo' : 'casos ativos'}
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
             </div>
 
             {/* Right column (Desktop): Sticky Dossier Drawer */}

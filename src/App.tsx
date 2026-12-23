@@ -15,6 +15,7 @@ import { AppShell } from './components/AppShell';
 import { ConfirmVisitModal } from './components/ConfirmVisitModal';
 import { LocationReaderModal } from './components/LocationReaderModal';
 import { ConfirmResetModal } from './components/ConfirmResetModal';
+import { GlossaryProvider } from './components/GlossaryText';
 import { OperationsScreen } from './pages/OperationsScreen';
 import { BriefingView } from './pages/BriefingView';
 import { MapView } from './pages/MapView';
@@ -154,16 +155,18 @@ export const App: React.FC = () => {
   // Level 1: Operations Screen (US Map)
   if (!activeCase || !session) {
     return (
-      <OperationsScreen
-        catalog={catalog}
-        catalogLoading={catalogLoading}
-        catalogError={catalogError}
-        progressByCaseId={progressByCaseId}
-        loadingCaseId={loadingCaseId}
-        caseLoadError={caseLoadError}
-        onRetryCatalog={() => void fetchCatalog()}
-        onOpenCase={(entry) => void handleOpenCase(entry)}
-      />
+      <GlossaryProvider>
+        <OperationsScreen
+          catalog={catalog}
+          catalogLoading={catalogLoading}
+          catalogError={catalogError}
+          progressByCaseId={progressByCaseId}
+          loadingCaseId={loadingCaseId}
+          caseLoadError={caseLoadError}
+          onRetryCatalog={() => void fetchCatalog()}
+          onOpenCase={(entry) => void handleOpenCase(entry)}
+        />
+      </GlossaryProvider>
     );
   }
 
@@ -341,7 +344,7 @@ export const App: React.FC = () => {
     : null;
 
   return (
-    <>
+    <GlossaryProvider>
       <AppShell
         caseData={activeCase}
         activeTab={activeTab}
@@ -453,7 +456,7 @@ export const App: React.FC = () => {
         onConfirm={handleConfirmReset}
         onCancel={() => setResetOpen(false)}
       />
-    </>
+    </GlossaryProvider>
   );
 };
 

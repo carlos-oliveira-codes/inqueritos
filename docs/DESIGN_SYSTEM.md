@@ -1,6 +1,6 @@
 # Design System — Investigação Policial Realista
 
-Direção de arte do **Sherlock Digital**: uma **mesa de delegacia** onde o jogador manuseia **pastas de inquérito físicas** e consulta um **terminal policial utilitário**. A mecânica continua a mesma (investigação aberta, sem trilha guiada); só a identidade visual muda.
+Direção de arte do **INQUÉRITOS**: uma **mesa de delegacia** onde o jogador manuseia **pastas de inquérito físicas** e consulta um **terminal policial utilitário**. A mecânica continua a mesma (investigação aberta, sem trilha guiada); só a identidade visual muda.
 
 > **Frase-guia:** *"Parece um objeto de delegacia, não um dashboard."* Se uma tela parece um app SaaS, está errada.
 
@@ -101,7 +101,7 @@ Tela inicial do jogo: **mesa de operações** com o mapa tático dos EUA (refer�
 - **Mapa:** estados em `asphalt-900` com contorno fino `steel-400` a baixa opacidade; grade fina (a cada 10% de `normalized-100`) e marcas de coordenadas em mono. Estado do escritório selecionado recebe tinta `stamp` (~25%) e contorno luminoso discreto. Sem gradientes coloridos.
 - **Marcadores:** botões HTML sobre o SVG (alvo de toque ≥ 36px), losango plano (quadrado rotacionado a 45°) com **cor + selo de dificuldade**: Iniciante = `steel-400` com 1 chevron; Intermediário = `tape` com 2; Avançado = `stamp-400` com 3. Escritório sem caso jogável aparece **esmaecido com cadeado**; o selecionado ganha anel `tape`.
 - **Gaveta de dossiê:** coluna lateral (desktop) ou *bottom sheet* (mobile). Cabeçalho em etiqueta kraft; cada caso é uma **ficha de papel** com número em mono. Casos `coming_soon`/`locked` recebem **fita de evidência diagonal** e carimbo **ARQUIVO EM PREPARAÇÃO** / **ARQUIVO SELADO**; casos concluídos recebem carimbo **ENCERRADO** + pontuação.
-- **Mobile:** o mapa fica em um painel de rolagem horizontal (largura mínima ~560px) e o **índice de escritórios** em tabela mono, logo abaixo, garante seleção fácil e acessível por teclado.
+- **Mobile:** o mapa escala fluidamente (`w-full`, preservando `975 × 610`) para caber 100% na largura da tela sem rolagem horizontal, com marcadores e rótulos proporcionais posicionados para evitar sobreposição entre Boston e Nova York. Navegação direta no mapa (sem tabela redundante abaixo).
 
 ---
 

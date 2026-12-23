@@ -1,11 +1,13 @@
 import React from 'react';
 import { FormField, Paper, Stamp } from '../paper';
-import { renderInline, splitParagraphs } from '../RichText';
+import { splitParagraphs } from '../RichText';
+import { GlossaryInline } from '../GlossaryText';
 import { buildProtocol, type DocumentProps } from './docUtils';
 
 /** Boletim de ocorrência: formulário com campos em caixas, quadro de histórico e carimbo REGISTRADO. */
 export const BoletimDoc: React.FC<DocumentProps> = ({ location, meta }) => {
   const paragraphs = splitParagraphs(location.content);
+  const seenGlossary = new Set<string>();
   const protocol = buildProtocol(meta, location);
 
   return (
@@ -45,7 +47,7 @@ export const BoletimDoc: React.FC<DocumentProps> = ({ location, meta }) => {
                 key={index}
                 className="whitespace-pre-line text-[1.03rem] leading-[1.75] text-ink"
               >
-                {renderInline(paragraph, 'ink')}
+                <GlossaryInline text={paragraph} tone="ink" seenIds={seenGlossary} />
               </p>
             ))}
           </div>

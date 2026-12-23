@@ -560,7 +560,26 @@
         "tier": "bonus",
         "prompt": "Por que o ex-técnico de manutenção do banco, Victor Garza, deve ser descartado da investigação?",
         "weight": 20,
-        "type": "self_evaluated",
+        "type": "single_choice",
+        "options": [
+          {
+            "id": "a",
+            "label": "Porque ele estava viajando de férias fora do Novo México durante toda a semana de 27/08"
+          },
+          {
+            "id": "b",
+            "label": "Porque possui uma grande tatuagem de águia no antebraço direito (inexistente no assaltante sem camisa) e assinou uma guia mecânica de recebimento de peças às 11h42 a 18 km do banco"
+          },
+          {
+            "id": "c",
+            "label": "Porque sua altura (1,68m) era incompatível com o impacto na câmera acima do caixa e o gerente o isentou em depoimento"
+          },
+          {
+            "id": "d",
+            "label": "Porque suas impressões digitais na câmera de segurança foram comparadas e descartadas pelo Laboratório Forense"
+          }
+        ],
+        "correctOptionId": "b",
         "expectedAnswer": "Garza tem uma grande tatuagem de águia no antebraço direito (inexistente no assaltante sem camisa) e tem álibi documental comprovado: assinou uma guia carimbada de recebimento de peças às 11h42 a 18 km do banco.",
         "explanation": "Apesar de conhecer o banco e ter discutido com a gerência, tanto a ficha biométrica no NCIC (07 DT) quanto o registro de entregas do Depósito Rio Grande (08 NE) provam que ele não poderia ser o assaltante."
       }

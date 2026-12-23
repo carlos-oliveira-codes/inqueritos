@@ -1,8 +1,8 @@
-# Especificação do MVP — Sherlock Digital
+# Especificação do MVP — INQUÉRITOS
 
 ## 1. Visão Geral
 
-**Sherlock Digital** é uma aplicação web progressiva (**PWA**, *mobile-first*) de investigação policial dedutiva inspirada em *Sherlock Holmes: Consulting Detective*. O jogador assume o papel de um investigador que escolhe um escritório de campo no mapa dos EUA, abre um inquérito, percorre endereços de uma cidade, consulta um diretório, lê o jornal do dia e cruza pistas para responder ao questionário final — comparando seu desempenho com o do Detetive Mestre.
+**INQUÉRITOS** é uma aplicação web progressiva (**PWA**, *mobile-first*) de investigação policial dedutiva. O jogador assume o papel de um investigador que escolhe um escritório de campo no mapa dos EUA, abre um inquérito, percorre endereços de uma cidade, consulta um diretório, lê o jornal do dia e cruza pistas para responder ao questionário final — comparando seu desempenho com o do agente de referência do caso.
 
 É um **jogo completo e fechado**, não uma ferramenta: o jogador **não importa arquivos**. Todo o conteúdo vem do **catálogo interno** do jogo (`public/cases/catalog.json`), mantido pelos desenvolvedores.
 
@@ -51,7 +51,7 @@ Lista de **escritórios de campo** (cidades dos EUA). Cada escritório possui `i
 ### 4.2 Mapa dos EUA
 - Mapa tático estilizado dos 50 estados + DC (SVG embutido, projeção Albers USA), em tema escuro de sala de operações: linhas de grade, bordas luminosas, marcadores em losango.
 - **Legenda de dificuldade** por cor + selo: Iniciante (azul-aço), Intermediário (amarelo-fita), Avançado (vermelho-carimbo).
-- Cada escritório é um marcador clicável (e também aparece em um índice textual acessível abaixo do mapa). Marcadores de escritórios sem caso disponível aparecem como **arquivo em preparação / selado**.
+- Cada escritório é um marcador clicável (junto com o polígono do estado correspondente), com escala 100% fluida para caber inteiro na largura do celular sem rolagem horizontal. Marcadores de escritórios sem caso disponível aparecem como **arquivo em preparação / selado**.
 
 ### 4.3 Gaveta de Dossiê (painel lateral)
 Ao selecionar um escritório abre-se um painel (coluna lateral no desktop; *bottom sheet* no celular) com:
@@ -94,14 +94,14 @@ Ao selecionar um escritório abre-se um painel (coluna lateral no desktop; *bott
 - Permite marcar um local visitado como "Importante" (estrela) e adicionar uma nota rápida vinculada ao endereço.
 
 ### 5.5 Leitor de Jornal
-- Edição do jornal do caso (`newspaper`) com cabeçalho editorial e artigos agrupados por seção (`Polícia`, `Cidade`, `Classificados`, etc.), com leitura expandida individual.
-- Permite marcar artigos como "Lido" ou "Relevante". Ler o jornal **não** conta como pista seguida.
+- Edição do jornal do caso (`newspaper`) em folha física sobre a mesa, com cabeçalho editorial, colunas no desktop, suporte a fotografias de imprensa em P&B (`imageUrl` / `imageCaption`, clicáveis para ampliar) e artigos agrupados por seção (`Polícia`, `Cidade`, `Economia`, etc.).
+- Permite marcar artigos como "Lido" ou "Relevante" com carimbos físicos. Ler o jornal **não** conta como pista seguida.
 
 ### 5.6 Relatório Final e Pontuação
 - Acessível a qualquer momento via **"Encerrar e Responder Relatório"**, protegido por diálogo de confirmação.
-- Questionário (`solution.questions`) separado em **Principais** (`primary`) e **Bônus** (`bonus`), com `single_choice` (correção automática) e `self_evaluated` (autoavaliação assistida contra `expectedAnswer`).
+- **Padrão oficial do jogo INQUÉRITOS — Correção 100% objetiva:** todas as perguntas do questionário (`solution.questions`), tanto **Principais** (`primary`) quanto **Bônus** (`bonus`), devem utilizar `type: "single_choice"` com correção automática objetiva (sem autoavaliação subjetiva). O tipo `self_evaluated` permanece suportado apenas por retrocompatibilidade com arquivos `schemaVersion: "1.0"` legados.
 - Após o envio:
-  - Exibe a **Solução Oficial** (`solution.summary`) e o **Caminho do Detetive Mestre** (`solution.masterPath`) ao lado da trajetória do jogador.
+  - Exibe a **Solução Oficial** (`solution.summary`) e a trajetória ideal (`solution.masterPath`) do agente de referência ao lado da trajetória do jogador.
   - **Pontuação final** = soma dos `weight` das respostas corretas − `max(0, pistasSeguidas − parLeads) × extraLeadPenalty`.
   - Compara com a pontuação de referência (`targetScore`, padrão 100).
   - **A pontuação final é salva no progresso do caso** e exibida na Gaveta de Dossiê do Nível 1.

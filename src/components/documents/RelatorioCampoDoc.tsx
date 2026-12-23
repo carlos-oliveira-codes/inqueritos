@@ -1,12 +1,14 @@
 import React from 'react';
 import { FormField, Paper } from '../paper';
-import { renderInline, splitParagraphs } from '../RichText';
+import { splitParagraphs } from '../RichText';
+import { GlossaryInline } from '../GlossaryText';
 import { LOCATION_TYPE_LABELS } from '../../utils/text';
 import { buildProtocol, type DocumentProps } from './docUtils';
 
 /** Anotações do investigador na cena: formulário + papel pautado + marca-texto nos termos em negrito. */
 export const RelatorioCampoDoc: React.FC<DocumentProps> = ({ location, meta, visitNumber }) => {
   const paragraphs = splitParagraphs(location.content);
+  const seenGlossary = new Set<string>();
 
   return (
     <Paper clip className="px-5 pb-8 pt-9 sm:px-9">
@@ -41,7 +43,7 @@ export const RelatorioCampoDoc: React.FC<DocumentProps> = ({ location, meta, vis
             key={index}
             className="mb-[1.85rem] whitespace-pre-line text-[1.05rem] leading-[1.85rem] text-ink"
           >
-            {renderInline(paragraph, 'highlight')}
+            <GlossaryInline text={paragraph} tone="highlight" seenIds={seenGlossary} />
           </p>
         ))}
       </div>
