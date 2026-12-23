@@ -132,3 +132,15 @@ Ao selecionar um escritório abre-se um painel (coluna lateral no desktop; *bott
 - Editor visual de casos no navegador
 - Narração em áudio (TTS) e efeitos sonoros
 - Campanha com múltiplos casos interligados (jornais acumulados de casos anteriores)
+
+## 9. Tela Inicial, Glossário e Funções Assimétricas (Bloco 2)
+
+- **Tela Inicial** (`StartScreen`): primeira tela do app. **Investigação Solo** abre a Central de Operações (acesso completo); **Força-Tarefa** abre o Lobby. A Central possui o botão "Tela Inicial" no cabeçalho.
+- **Glossário Policial**: termos detectados com fronteiras Unicode (acentos do português); primeira aparição por documento marcada com sublinhado pontilhado e `?`; botão **Glossário** no menu (desktop/mobile) abre a Ficha com todos os termos (encontrados e disponíveis).
+- **Funções assimétricas** (`src/data/roles.ts`, `meta.maxPlayers`, padrão 3): o Briefing, o `startingLocationId` e o `boletim` são abertos a todos.
+  - 2 jogadores: `campo_oitivas` (depoimento, relatorio_campo) e `analise_pericia` (laudo_pericial, registro_digital + Jornal).
+  - 3 jogadores: `interrogatorio` (depoimento), `campo` (relatorio_campo + Jornal), `pesquisador` (laudo_pericial, registro_digital).
+  - 4 jogadores: `interrogatorio`, `campo` (+ Jornal), `perito` (laudo_pericial), `inteligencia` (registro_digital).
+  - Com `activeRoleId` ativo, locais fora da função continuam visíveis no Diretório/Mapa com o selo **ACESSO RESTRITO — APENAS [FUNÇÃO]** e não abrem; o Jornal exibe aviso. No Solo (`activeRoleId === null`) tudo é liberado.
+- **Lobby** (`MultiplayerLobbyScreen`): Criar Sala/Entrar com Código (placeholder "Sincronização Online — Próxima Etapa", Fase 5) e **Simular Função (Teste Local)** para testar as restrições reais no caso de Albuquerque.
+

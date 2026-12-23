@@ -161,6 +161,8 @@ export function segmentGlossaryText(
   text: string,
   seenIds: Set<string>
 ): TextSegment[] {
+  // Unifica acentos decompostos (NFD) com as variantes acentuadas (NFC).
+  text = text.normalize('NFC');
   const segments: TextSegment[] = [];
   GLOSSARY_PATTERN.lastIndex = 0;
 

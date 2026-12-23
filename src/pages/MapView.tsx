@@ -12,12 +12,14 @@ import type { CaseSession } from '../types/session';
 import { LOCATION_TYPE_LABELS } from '../utils/text';
 import { resolvePublicUrl } from '../utils/assets';
 import { Paper, Stamp } from '../components/paper';
+import { RestrictedSeal } from '../components/RestrictedSeal';
 
 interface MapViewProps {
   caseData: CasePackage;
   session: CaseSession;
   highlightedLocationId: string | null;
   onRequestVisitLocation: (locationId: string) => void;
+  getRestriction?: (locationId: string) => string | null;
 }
 
 const SECTOR_COLS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
@@ -34,6 +36,7 @@ export const MapView: React.FC<MapViewProps> = ({
   session,
   highlightedLocationId,
   onRequestVisitLocation,
+  getRestriction,
 }) => {
   const { meta, locations, directory } = caseData;
   const { width, height, imageUrl } = meta.map;
@@ -97,6 +100,9 @@ export const MapView: React.FC<MapViewProps> = ({
   const selectedIsVisited = selectedLocation
     ? session.visitedLocationIds.includes(selectedLocation.id)
     : false;
+  const selectedRestriction = selectedLocation
+    ? getRestriction?.(selectedLocation.id) ?? null
+    : null;
   const selectedVisitIndex = selectedLocation
     ? session.visitedLocationIds.indexOf(selectedLocation.id)
     : -1;
@@ -676,6 +682,7 @@ export const MapView: React.FC<MapViewProps> = ({
                 )}
               </div>
 
+              {selectedRestriction && <RestrictedSeal label={selectedRestriction} tone="paper" />}
               <h3 className="font-display text-xl font-bold uppercase tracking-wide text-ink sm:text-2xl">
                 {selectedLocation.name}
               </h3>
@@ -702,13 +709,16 @@ export const MapView: React.FC<MapViewProps> = ({
             <button
               type="button"
               onClick={() => onRequestVisitLocation(selectedLocation.id)}
-              className={`inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] transition ${
+              disabled={Boolean(selectedRestriction)}
+              className={`inline-flex shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 items-center justify-center gap-2 px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] transition ${
                 selectedIsVisited
                   ? 'border-2 border-ink bg-paper-sulfite text-ink hover:bg-white'
                   : 'bg-ink text-paper-sulfite hover:bg-asphalt-800'
               }`}
             >
-              {selectedIsVisited ? (
+              {selectedRestriction ? (
+                'Arquivo Bloqueado'
+              ) : selectedIsVisited ? (
                 <>
                   <MapPin className="h-4 w-4 text-steel" />
                   Ler Pista Novamente

@@ -130,6 +130,7 @@ Um arquivo de caso é um único objeto JSON contendo 5 blocos obrigatórios na r
 | `author` | `string` | Sim | Autor ou crédito do pacote de caso. |
 | `briefing` | `string` | Sim | Texto introdutório lido antes de começar a investigação (suporta `\n\n` para parágrafos). |
 | `startingLocationId` | `string \| null` | Não | `id` de um local em `locations` já acessível inicialmente (geralmente com `countsAsLead: false`). |
+| `maxPlayers` | `number` | Não | Máximo de jogadores do modo Força-Tarefa (inteiro de `2` a `4`; padrão `3`). Define quais divisões de funções (`src/data/roles.ts`) o caso suporta. |
 | `map` | `MapConfig` | Sim | Configuração do mapa visual e sistema de coordenadas. |
 | `masterDetective` | `MasterDetectiveConfig` | Sim | Referência de desempenho do Detetive Mestre. |
 
@@ -269,7 +270,7 @@ Ao carregar o arquivo de um caso (via catálogo), a aplicação deve validar:
 2. Todos os campos obrigatórios existem e respeitam os tipos declarados.
 3. Em `locations`, cada chave `k` é igual a `locations[k].id`.
 4. Todas as `coordinates` possuem exatamente 2 números `[x, y]` no intervalo `0 <= x <= 100` e `0 <= y <= 100`.
-5. Se `meta.startingLocationId` for informado, deve existir em `locations`.
+5. Se `meta.startingLocationId` for informado, deve existir em `locations`. Se `meta.maxPlayers` for informado, deve ser um inteiro entre 2 e 4.
 6. Todo `directory[].locationId` e todo `solution.masterPath[].locationId` deve existir em `locations`.
 7. Em `solution.questions`, perguntas com `type === "single_choice"` devem conter `options` e um `correctOptionId` válido presente em `options`.
 8. Recomenda-se que a soma dos pesos (`weight`) das perguntas com `tier === "primary"` seja igual a `meta.masterDetective.targetScore` (ex.: `100`).

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { CasePackage, DirectoryCategory } from '../types/case';
 import type { CaseSession } from '../types/session';
+import { RestrictedSeal } from '../components/RestrictedSeal';
 import {
   CATEGORY_LABELS,
   CATEGORY_SINGULAR_LABELS,
@@ -21,6 +22,8 @@ interface DirectoryViewProps {
   session: CaseSession;
   onRequestVisitLocation: (locationId: string) => void;
   onViewOnMap: (locationId: string) => void;
+  /** Rótulo de restrição (ACESSO RESTRITO — …) do local para a função ativa, ou null. */
+  getRestriction?: (locationId: string) => string | null;
 }
 
 type CategoryFilter = 'all' | DirectoryCategory;
@@ -38,6 +41,7 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
   session,
   onRequestVisitLocation,
   onViewOnMap,
+  getRestriction,
 }) => {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('all');
@@ -216,8 +220,9 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
               </button>
               <button
                 type="button"
+                disabled={Boolean(getRestriction?.(directLocationMatch.id))}
                 onClick={() => onRequestVisitLocation(directLocationMatch.id)}
-                className="inline-flex cursor-pointer items-center gap-1 bg-brass-500 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-brass-400"
+                className="inline-flex cursor-pointer items-center gap-1 bg-brass-500 disabled:cursor-not-allowed disabled:opacity-40 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-brass-400"
               >
                 <Compass className="h-3.5 w-3.5" />
                 {session.visitedLocationIds.includes(directLocationMatch.id)
@@ -264,6 +269,7 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
                   const isStarred = session.starredLocationIds.includes(entry.locationId);
                   const isStarting = caseData.meta.startingLocationId === entry.locationId;
                   const isSelected = selectedRowId === entry.id;
+                  const restriction = getRestriction?.(entry.locationId) ?? null;
 
                   return (
                     <tr
@@ -323,6 +329,11 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
                             </span>
                           ) : null}
                         </div>
+                        {restriction && (
+                          <div className="mt-1.5">
+                            <RestrictedSeal label={restriction} />
+                          </div>
+                        )}
 
                         <p className="mt-1 font-sans text-xs leading-relaxed text-parchment-300">
                           {entry.description}
@@ -377,14 +388,15 @@ export const DirectoryView: React.FC<DirectoryViewProps> = ({
                               setSelectedRowId(entry.id);
                               onRequestVisitLocation(entry.locationId);
                             }}
-                            className={`inline-flex cursor-pointer items-center gap-1 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] transition ${
+                            disabled={Boolean(restriction)}
+                            className={`inline-flex cursor-pointer items-center gap-1 disabled:cursor-not-allowed disabled:opacity-40 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] transition ${
                               isVisited
                                 ? 'border border-steel-400/60 bg-steel/20 text-steel-400 hover:bg-steel/35 hover:text-parchment-50'
                                 : 'bg-brass-500 text-ink hover:bg-brass-400'
                             }`}
                           >
                             <Compass className="h-3 w-3" />
-                            {isVisited ? 'Rever' : 'Visitar'}
+                            {restriction ? 'Restrito' : isVisited ? 'Rever' : 'Visitar'}
                           </button>
                         </div>
                       </td>

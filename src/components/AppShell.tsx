@@ -1,6 +1,8 @@
 import React from 'react';
 import {
   ArrowLeft,
+  BadgeCheck,
+  BookMarked,
   BookOpen,
   ClipboardCheck,
   FolderSearch,
@@ -11,6 +13,7 @@ import {
 import type { CasePackage } from '../types/case';
 import type { NavTab } from '../types/session';
 import { SvgDefs } from './paper';
+import { useGlossary } from './GlossaryText';
 
 interface AppShellProps {
   caseData: CasePackage;
@@ -21,6 +24,8 @@ interface AppShellProps {
   onSelectTab: (tab: NavTab) => void;
   onExitToOperations: () => void;
   onOpenReset: () => void;
+  /** Função ativa (Força-Tarefa). `null`/ausente = modo Solo. */
+  activeRoleLabel?: string | null;
   children: React.ReactNode;
 }
 
@@ -47,8 +52,10 @@ export const AppShell: React.FC<AppShellProps> = ({
   onSelectTab,
   onExitToOperations,
   onOpenReset,
+  activeRoleLabel = null,
   children,
 }) => {
+  const { openSheet: openGlossary } = useGlossary();
   const { meta } = caseData;
   const parLeads = meta.masterDetective.parLeads;
   const overPar = leadsUsed > parLeads;
@@ -93,6 +100,20 @@ export const AppShell: React.FC<AppShellProps> = ({
                 {meta.city} · {meta.displayDate}
               </p>
             </div>
+
+            {activeRoleLabel && (
+              <div className="mt-3 flex items-center gap-2.5 border-2 border-brass-500/70 bg-asphalt-950 px-3 py-2">
+                <BadgeCheck className="h-5 w-5 shrink-0 text-brass-400" />
+                <div className="min-w-0">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-parchment-400">
+                    Crachá · Função ativa
+                  </p>
+                  <p className="font-display text-sm font-semibold uppercase leading-tight tracking-wide text-brass-300">
+                    {activeRoleLabel}
+                  </p>
+                </div>
+              </div>
+            )}
 
             {/* Contadores de terminal */}
             <dl className="mt-3 grid grid-cols-2 border border-asphalt-700 font-mono">
@@ -180,6 +201,15 @@ export const AppShell: React.FC<AppShellProps> = ({
 
             <button
               type="button"
+              onClick={openGlossary}
+              className="flex w-full items-center justify-center gap-1.5 border border-asphalt-700 bg-asphalt-900 px-2.5 py-2 font-mono text-[10px] uppercase tracking-[0.1em] text-parchment-300 transition hover:border-brass-500/60 hover:text-brass-300"
+            >
+              <BookMarked className="h-3.5 w-3.5" />
+              Glossário
+            </button>
+
+            <button
+              type="button"
               onClick={onOpenReset}
               className="flex w-full items-center justify-center gap-1.5 border border-asphalt-700 bg-asphalt-900 px-2.5 py-2 font-mono text-[10px] uppercase tracking-[0.1em] text-parchment-400 transition hover:border-crimson-500 hover:text-crimson-400"
             >
@@ -220,6 +250,16 @@ export const AppShell: React.FC<AppShellProps> = ({
             </div>
           </div>
 
+          <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={openGlossary}
+            className="shrink-0 border border-asphalt-600 bg-asphalt-850 p-1.5 text-parchment-300 hover:text-brass-300"
+            title="Glossário"
+            aria-label="Glossário"
+          >
+            <BookMarked className="h-4 w-4" />
+          </button>
           <button
             type="button"
             onClick={onOpenReset}
@@ -229,7 +269,14 @@ export const AppShell: React.FC<AppShellProps> = ({
           >
             <RotateCcw className="h-4 w-4" />
           </button>
+          </div>
         </div>
+        {activeRoleLabel && (
+          <p className="flex items-center gap-1.5 border-t border-brass-500/40 bg-asphalt-950 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-brass-300">
+            <BadgeCheck className="h-3.5 w-3.5" />
+            Crachá: {activeRoleLabel}
+          </p>
+        )}
       </header>
 
       {/* ============ Conteúdo (mesa) ============ */}

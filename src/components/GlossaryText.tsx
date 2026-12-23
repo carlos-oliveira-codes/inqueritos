@@ -1,6 +1,7 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { BookMarked, X } from 'lucide-react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { BookMarked, Search, X } from 'lucide-react';
 import {
+  GLOSSARY_ENTRIES,
   type GlossaryEntry,
   segmentGlossaryText,
 } from '../data/glossary';
@@ -8,26 +9,53 @@ import { splitParagraphs } from './RichText';
 
 export type GlossaryTone = 'dark' | 'ink' | 'highlight' | 'terminal';
 
+const FOUND_STORAGE_KEY = 'inqueritos:glossary-found';
+
+function readFoundIds(): string[] {
+  try {
+    const raw = window.localStorage.getItem(FOUND_STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 interface GlossaryContextValue {
   activeEntry: GlossaryEntry | null;
   openEntry: (entry: GlossaryEntry) => void;
   closeEntry: () => void;
+  foundIds: string[];
+  markFound: (id: string) => void;
+  openSheet: () => void;
 }
 
 const GlossaryContext = createContext<GlossaryContextValue>({
   activeEntry: null,
   openEntry: () => {},
   closeEntry: () => {},
+  foundIds: [],
+  markFound: () => {},
+  openSheet: () => {},
 });
+
+/** Acesso ao Glossário (ex.: botão "Glossário" do menu lateral/mobile). */
+export function useGlossary(): Pick<GlossaryContextValue, 'openSheet' | 'foundIds'> {
+  const { openSheet, foundIds } = useContext(GlossaryContext);
+  return { openSheet, foundIds };
+}
 
 /**
  * Provedor global do Glossário Policial. Renderiza a nota de rodapé diegética
- * acima de documentos e modais (z-[60]), sem interferir na rolagem do texto.
+ * (z-[60]) e a Ficha do Glossário com todos os termos (consulta livre).
  */
 export const GlossaryProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [activeEntry, setActiveEntry] = useState<GlossaryEntry | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [foundIds, setFoundIds] = useState<string[]>(() => readFoundIds());
+  const [query, setQuery] = useState('');
 
   const openEntry = useCallback((entry: GlossaryEntry) => {
     setActiveEntry((prev) => (prev?.id === entry.id ? null : entry));
@@ -35,20 +63,136 @@ export const GlossaryProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const closeEntry = useCallback(() => setActiveEntry(null), []);
 
+  const markFound = useCallback((id: string) => {
+    setFoundIds((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id];
+      try {
+        window.localStorage.setItem(FOUND_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        /* armazenamento indisponível: segue só em memória */
+      }
+      return next;
+    });
+  }, []);
+
+  const openSheet = useCallback(() => {
+    setActiveEntry(null);
+    setSheetOpen(true);
+  }, []);
+  const closeSheet = useCallback(() => setSheetOpen(false), []);
+
   useEffect(() => {
-    if (!activeEntry) return;
+    if (!activeEntry && !sheetOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeEntry();
+      if (e.key !== 'Escape') return;
+      if (activeEntry) closeEntry();
+      else closeSheet();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeEntry, closeEntry]);
+  }, [activeEntry, sheetOpen, closeEntry, closeSheet]);
+
+  const sheetEntries = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return [...GLOSSARY_ENTRIES]
+      .filter(
+        (e) =>
+          !q ||
+          e.term.toLowerCase().includes(q) ||
+          e.definition.toLowerCase().includes(q)
+      )
+      .sort((a, b) => {
+        const fa = foundIds.includes(a.id) ? 0 : 1;
+        const fb = foundIds.includes(b.id) ? 0 : 1;
+        return fa - fb || a.term.localeCompare(b.term, 'pt-BR');
+      });
+  }, [query, foundIds]);
 
   return (
-    <GlossaryContext.Provider value={{ activeEntry, openEntry, closeEntry }}>
+    <GlossaryContext.Provider
+      value={{ activeEntry, openEntry, closeEntry, foundIds, markFound, openSheet }}
+    >
       {children}
 
-      {activeEntry && (
+      {sheetOpen && (
+        <div
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-asphalt-950/80 sm:items-center sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Ficha do Glossário Policial"
+          onClick={closeSheet}
+        >
+          <div
+            className="paper paper-kraft flex max-h-[88dvh] w-full max-w-xl flex-col border-2 border-ink shadow-[0_18px_40px_-8px_rgba(0,0,0,0.95)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b-2 border-ink/40 px-4 py-3">
+              <div>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-soft">
+                  Consulta livre · {foundIds.length}/{GLOSSARY_ENTRIES.length} termos encontrados
+                </p>
+                <h2 className="font-display text-xl font-bold uppercase tracking-wide text-ink">
+                  Ficha do Glossário Policial
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={closeSheet}
+                className="cursor-pointer border border-ink/40 bg-paper-sulfite/70 p-1 text-ink hover:border-ink"
+                aria-label="Fechar glossário"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="border-b border-ink/25 px-4 py-2.5">
+              <label className="flex items-center gap-2 border border-ink/40 bg-paper-sulfite/80 px-2.5 py-1.5">
+                <Search className="h-3.5 w-3.5 text-ink-soft" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Buscar termo…"
+                  className="w-full bg-transparent font-mono text-xs text-ink outline-none placeholder:text-ink-soft/70"
+                />
+              </label>
+            </div>
+
+            <ul className="divide-y divide-ink/20 overflow-y-auto px-4 pb-3">
+              {sheetEntries.map((entry) => {
+                const found = foundIds.includes(entry.id);
+                return (
+                  <li key={entry.id} className="py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-display text-base font-bold uppercase tracking-wide text-ink">
+                        {entry.term}
+                      </span>
+                      <span className="border border-ink/40 px-1.5 py-px font-mono text-[9px] uppercase tracking-[0.12em] text-ink-soft">
+                        {entry.category}
+                      </span>
+                      <span
+                        className={`font-mono text-[9px] font-semibold uppercase tracking-[0.12em] ${
+                          found ? 'text-stamp' : 'text-ink-soft/70'
+                        }`}
+                      >
+                        {found ? '● Encontrado nos autos' : '○ Disponível'}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm leading-relaxed text-ink">{entry.definition}</p>
+                  </li>
+                );
+              })}
+              {sheetEntries.length === 0 && (
+                <li className="py-6 text-center font-mono text-xs uppercase tracking-[0.14em] text-ink-soft">
+                  Nenhum termo corresponde à busca.
+                </li>
+              )}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {activeEntry && !sheetOpen && (
         <div
           className="fixed inset-x-3 bottom-20 z-[60] mx-auto max-w-md sm:inset-x-auto sm:bottom-6 sm:right-6 md:bottom-6"
           role="dialog"
@@ -125,7 +269,10 @@ const GlossaryTokenButton: React.FC<GlossaryTokenButtonProps> = ({
   entry,
   tone,
 }) => {
-  const { activeEntry, openEntry } = useContext(GlossaryContext);
+  const { activeEntry, openEntry, markFound } = useContext(GlossaryContext);
+  useEffect(() => {
+    markFound(entry.id);
+  }, [entry.id, markFound]);
   const isOpen = activeEntry?.id === entry.id;
 
   return (
@@ -137,14 +284,14 @@ const GlossaryTokenButton: React.FC<GlossaryTokenButtonProps> = ({
       }}
       aria-expanded={isOpen}
       title={`Glossário: ${entry.term} — clique para ver a definição`}
-      className={`inline cursor-pointer underline decoration-dotted decoration-[1.5px] underline-offset-4 transition-colors focus:outline-none ${TERM_BUTTON_CLASS[tone]} ${
+      className={`inline cursor-pointer underline decoration-dotted decoration-2 underline-offset-[5px] transition-colors focus:outline-none ${TERM_BUTTON_CLASS[tone]} ${
         isOpen ? 'bg-tape/35' : ''
       }`}
     >
       <span>{text}</span>
       <sup
         aria-hidden="true"
-        className={`ml-0.5 inline-flex h-[13px] w-[13px] -translate-y-0.5 items-center justify-center border font-mono text-[8px] font-bold leading-none ${BADGE_CLASS[tone]}`}
+        className={`ml-0.5 inline-flex h-[16px] w-[16px] -translate-y-0.5 items-center justify-center border font-mono text-[10px] font-bold leading-none ${BADGE_CLASS[tone]}`}
       >
         ?
       </sup>

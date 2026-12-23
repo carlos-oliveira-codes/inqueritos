@@ -14,6 +14,7 @@
     "author": "Divisão de Investigação — FBI Albuquerque",
     "briefing": "Na manhã de 27 de agosto de 1990, entre 11h30 e 11h50, um homem mascarado e armado com uma pistola semiautomática preta invadiu a agência do First Mesa National Bank, na Central Avenue SW, em Albuquerque.\n\nO assaltante saltou o balcão dos caixas, deslocou a câmera de vigilância com a própria arma e exigiu o conteúdo das gavetas, perguntando agressivamente se havia 'bombas de tinta' entre as notas. Na fuga a pé rumo ao estacionamento vizinho, um pacote térmico de segurança detonou dentro da bolsa, deixando um rastro de fumaça vermelha.\n\nDez dias após o crime, o inquérito reúne relatos divergentes de testemunhas, dinheiro manchado apreendido num matagal na zona noroeste, um ex-técnico de manutenção demitido recentemente pelo banco e um andarilho detido na madrugada de ontem tentando pegar carona na rodovia I-40. Sua tarefa é cruzar os autos, eliminar falsos suspeitos e fechar a autoria com o menor número possível de diligências.",
     "startingLocationId": "01-SW",
+    "maxPlayers": 3,
     "map": {
       "imageUrl": "assets/cases/abq-90-01/map-albuquerque.jpeg",
       "coordinateSystem": "normalized-100",

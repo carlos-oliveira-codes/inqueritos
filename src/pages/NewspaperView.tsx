@@ -12,6 +12,7 @@ import type { CaseSession } from '../types/session';
 import { Paper, Stamp } from '../components/paper';
 import { splitParagraphs } from '../components/RichText';
 import { GlossaryInline } from '../components/GlossaryText';
+import { RestrictedSeal } from '../components/RestrictedSeal';
 import { ImageLightbox, type LightboxImage } from '../components/ImageLightbox';
 import { resolvePublicUrl } from '../utils/assets';
 
@@ -20,6 +21,8 @@ interface NewspaperViewProps {
   session: CaseSession;
   onToggleReadArticle: (articleId: string) => void;
   onToggleStarArticle: (articleId: string) => void;
+  /** Rótulo de restrição da aba Jornal para a função ativa, ou null. */
+  restriction?: string | null;
 }
 
 export const NewspaperView: React.FC<NewspaperViewProps> = ({
@@ -27,6 +30,7 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
   session,
   onToggleReadArticle,
   onToggleStarArticle,
+  restriction = null,
 }) => {
   const [inspectingPhoto, setInspectingPhoto] = useState<LightboxImage | null>(null);
 
@@ -92,6 +96,20 @@ export const NewspaperView: React.FC<NewspaperViewProps> = ({
 
   // Rastreador único para toda a edição do jornal (destaca só a primeira aparição de cada termo)
   const seenGlossary = new Set<string>();
+
+  if (restriction) {
+    return (
+      <div className="border border-asphalt-700 bg-asphalt-900 px-5 py-14 text-center">
+        <RestrictedSeal label={restriction} className="!text-xs" />
+        <p className="mt-4 font-display text-xl font-semibold uppercase tracking-wide text-parchment-50">
+          Jornal fora da sua alçada
+        </p>
+        <p className="mx-auto mt-2 max-w-md text-sm text-parchment-300">
+          A leitura da imprensa foi atribuída a outra função da Força-Tarefa. Peça a esse colega que compartilhe o que encontrou.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

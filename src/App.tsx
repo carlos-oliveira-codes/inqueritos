@@ -17,6 +17,21 @@ import { LocationReaderModal } from './components/LocationReaderModal';
 import { ConfirmResetModal } from './components/ConfirmResetModal';
 import { GlossaryProvider } from './components/GlossaryText';
 import { OperationsScreen } from './pages/OperationsScreen';
+import { StartScreen } from './pages/StartScreen';
+import { MultiplayerLobbyScreen } from './pages/MultiplayerLobbyScreen';
+import {
+  DEFAULT_MAX_PLAYERS,
+  type TeamSize,
+  findRole,
+  getLocationOwnerIfRestricted,
+  getNewspaperOwnerIfRestricted,
+  restrictionLabel,
+} from './data/roles';
+
+type AppScreen = 'start' | 'operations' | 'lobby';
+
+/** Caso usado pelo "Simular Função (Teste Local)" do lobby. */
+const SIMULATION_CASE_ID = 'abq-90-01-fumaca-vermelha';
 import { BriefingView } from './pages/BriefingView';
 import { MapView } from './pages/MapView';
 import { DirectoryView } from './pages/DirectoryView';
@@ -59,6 +74,11 @@ export const App: React.FC = () => {
   const [readingLocationId, setReadingLocationId] = useState<string | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [screen, setScreen] = useState<AppScreen>('start');
+  // Função ativa (Força-Tarefa). null = modo Solo, tudo liberado.
+  const [activeRoleId, setActiveRoleId] = useState<string | null>(null);
+  const [teamSize, setTeamSize] = useState<TeamSize>(3);
+  const [lobbyError, setLobbyError] = useState<string | null>(null);
 
   const fetchCatalog = useCallback(async () => {
     setCatalogLoading(true);
@@ -105,13 +125,18 @@ export const App: React.FC = () => {
     [catalog, progressRevision]
   );
 
-  const handleOpenCase = async (entry: CatalogCase) => {
+  const handleOpenCase = async (
+    entry: CatalogCase,
+    role: { id: string; teamSize: TeamSize } | null = null
+  ) => {
     setLoadingCaseId(entry.id);
     setCaseLoadError(null);
     try {
       const loadedCase = await loadCase(entry);
       const loadedSession = localSessionRepository.loadSession(loadedCase.meta.id);
       setActiveCase(loadedCase);
+      setActiveRoleId(role?.id ?? null);
+      if (role) setTeamSize(role.teamSize);
       setSession(loadedSession);
       setHighlightedLocationId(loadedCase.meta.startingLocationId ?? null);
       setPendingVisitId(null);
@@ -138,7 +163,22 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleSimulateRole = async (size: TeamSize, roleId: string) => {
+    setLobbyError(null);
+    const entry = catalog?.offices
+      .flatMap((o) => o.cases)
+      .find((c) => c.id === SIMULATION_CASE_ID && c.status === 'available');
+    if (!entry) {
+      setLobbyError('Caso de Albuquerque indisponível no catálogo.');
+      return;
+    }
+    await handleOpenCase(entry, { id: roleId, teamSize: size });
+  };
+
   const handleExitToOperations = () => {
+    const returnToLobby = activeRoleId !== null;
+    setActiveRoleId(null);
+    setScreen(returnToLobby ? 'lobby' : 'operations');
     if (session) {
       localSessionRepository.saveSession(session);
     }
@@ -152,20 +192,41 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
-  // Level 1: Operations Screen (US Map)
+  // Level 0/1: Tela Inicial, Lobby da Força-Tarefa ou Central de Operações (Mapa dos EUA)
   if (!activeCase || !session) {
     return (
       <GlossaryProvider>
-        <OperationsScreen
-          catalog={catalog}
-          catalogLoading={catalogLoading}
-          catalogError={catalogError}
-          progressByCaseId={progressByCaseId}
-          loadingCaseId={loadingCaseId}
-          caseLoadError={caseLoadError}
-          onRetryCatalog={() => void fetchCatalog()}
-          onOpenCase={(entry) => void handleOpenCase(entry)}
-        />
+        {screen === 'start' && (
+          <StartScreen
+            onSolo={() => setScreen('operations')}
+            onTaskForce={() => {
+              setLobbyError(null);
+              setScreen('lobby');
+            }}
+          />
+        )}
+        {screen === 'lobby' && (
+          <MultiplayerLobbyScreen
+            maxPlayers={DEFAULT_MAX_PLAYERS}
+            loading={loadingCaseId !== null}
+            error={lobbyError ?? caseLoadError?.message ?? null}
+            onBack={() => setScreen('start')}
+            onSimulate={(size, roleId) => void handleSimulateRole(size, roleId)}
+          />
+        )}
+        {screen === 'operations' && (
+          <OperationsScreen
+            catalog={catalog}
+            catalogLoading={catalogLoading}
+            catalogError={catalogError}
+            progressByCaseId={progressByCaseId}
+            loadingCaseId={loadingCaseId}
+            caseLoadError={caseLoadError}
+            onRetryCatalog={() => void fetchCatalog()}
+            onOpenCase={(entry) => void handleOpenCase(entry)}
+            onBackToStart={() => setScreen('start')}
+          />
+        )}
       </GlossaryProvider>
     );
   }
@@ -184,9 +245,24 @@ export const App: React.FC = () => {
     setToastMessage('Progresso da investigação reiniciado.');
   };
 
+  const activeRole = findRole(activeRoleId, teamSize);
+  const getRestriction = (locationId: string): string | null => {
+    const loc = activeCase.locations[locationId];
+    if (!loc) return null;
+    const owner = getLocationOwnerIfRestricted(activeRole, teamSize, loc, activeCase.meta);
+    return owner ? restrictionLabel(owner) : null;
+  };
+  const newspaperOwner = getNewspaperOwnerIfRestricted(activeRole, teamSize);
+  const newspaperRestriction = newspaperOwner ? restrictionLabel(newspaperOwner) : null;
+
   const handleRequestVisitLocation = (locationId: string) => {
     const loc = activeCase.locations[locationId];
     if (!loc) return;
+    const restriction = getRestriction(locationId);
+    if (restriction) {
+      setToastMessage(`${restriction}. Arquivo bloqueado para a sua função.`);
+      return;
+    }
 
     if (
       session.visitedLocationIds.includes(locationId) ||
@@ -226,6 +302,10 @@ export const App: React.FC = () => {
   };
 
   const handleOpenLocationReadOnly = (locationId: string) => {
+    if (getRestriction(locationId)) {
+      setToastMessage(`${getRestriction(locationId)}. Arquivo bloqueado para a sua função.`);
+      return;
+    }
     if (activeCase.locations[locationId]) {
       setReadingLocationId(locationId);
     }
@@ -354,6 +434,7 @@ export const App: React.FC = () => {
         onSelectTab={setActiveTab}
         onExitToOperations={handleExitToOperations}
         onOpenReset={() => setResetOpen(true)}
+        activeRoleLabel={activeRole?.label ?? null}
       >
         {toastMessage && (
           <div className="mb-5 flex items-center justify-between gap-3 border border-emerald-500/40 bg-emerald-500/12 px-4 py-3 text-sm text-emerald-200">
@@ -390,6 +471,7 @@ export const App: React.FC = () => {
             session={session}
             highlightedLocationId={highlightedLocationId}
             onRequestVisitLocation={handleRequestVisitLocation}
+            getRestriction={getRestriction}
           />
         )}
 
@@ -399,6 +481,7 @@ export const App: React.FC = () => {
             session={session}
             onRequestVisitLocation={handleRequestVisitLocation}
             onViewOnMap={handleViewOnMap}
+            getRestriction={getRestriction}
           />
         )}
 
@@ -408,6 +491,7 @@ export const App: React.FC = () => {
             session={session}
             onToggleReadArticle={handleToggleReadArticle}
             onToggleStarArticle={handleToggleStarArticle}
+            restriction={newspaperRestriction}
           />
         )}
 

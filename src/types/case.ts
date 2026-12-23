@@ -59,6 +59,8 @@ export interface CaseMeta {
   author: string;
   briefing: string;
   startingLocationId?: string | null;
+  /** Máximo de jogadores do modo Força-Tarefa (padrão 3). */
+  maxPlayers?: number;
   map: MapConfig;
   masterDetective: MasterDetectiveConfig;
 }

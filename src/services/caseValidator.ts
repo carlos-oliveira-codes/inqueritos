@@ -114,6 +114,16 @@ export function validateCasePackage(raw: unknown): ValidationResult {
       errors.push('meta.startingLocationId: deve ser uma string ou null.');
     }
 
+    if (
+      meta.maxPlayers !== undefined &&
+      (typeof meta.maxPlayers !== 'number' ||
+        !Number.isInteger(meta.maxPlayers) ||
+        meta.maxPlayers < 2 ||
+        meta.maxPlayers > 4)
+    ) {
+      errors.push('meta.maxPlayers: deve ser um número inteiro entre 2 e 4 quando informado (padrão 3).');
+    }
+
     // meta.map
     const map = meta.map;
     if (!isPlainObject(map)) {

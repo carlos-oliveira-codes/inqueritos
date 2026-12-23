@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertCircle, Radio, RefreshCw } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Radio, RefreshCw } from 'lucide-react';
 import type { CaseCatalog, CaseProgress, CatalogCase, FieldOffice } from '../types/catalog';
 import { SvgDefs } from '../components/paper';
 import {
@@ -17,6 +17,7 @@ interface OperationsScreenProps {
   caseLoadError: { caseId: string; message: string; details: string[] } | null;
   onRetryCatalog: () => void;
   onOpenCase: (entry: CatalogCase) => void;
+  onBackToStart: () => void;
 }
 
 function getOfficeMarkerState(
@@ -45,6 +46,7 @@ export const OperationsScreen: React.FC<OperationsScreenProps> = ({
   caseLoadError,
   onRetryCatalog,
   onOpenCase,
+  onBackToStart,
 }) => {
   // Default selection: first office with an available case, or first office
   const defaultOfficeId = useMemo(() => {
@@ -103,6 +105,14 @@ export const OperationsScreen: React.FC<OperationsScreenProps> = ({
       <header className="border-b border-asphalt-700 bg-asphalt-900">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div>
+            <button
+              type="button"
+              onClick={onBackToStart}
+              className="mb-1.5 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.16em] text-parchment-400 transition hover:text-brass-300"
+            >
+              <ArrowLeft className="h-3 w-3" />
+              Tela Inicial
+            </button>
             <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.26em] text-steel-400">
               <Radio className="h-3.5 w-3.5 text-brass-400" />
               Central de Operações · Divisão de Investigação
